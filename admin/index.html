@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin · tautanku</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1B2440">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.top{background:var(--navy);color:#F4F1EA}
+.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.top .brand .sq{background:var(--acc);color:var(--navy)}
+.top .tag{background:var(--acc);color:#1A1206}
+.top .sp{flex:1}
+.top .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#F4F1EA}
+main.wrap{padding-top:26px;padding-bottom:60px}
+h1{font:700 clamp(28px,5vw,40px)/1 var(--head);letter-spacing:-.035em;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font:700 34px/1 var(--head);letter-spacing:-.03em}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.sky{background:var(--sky);border-color:transparent}.stat.peach{background:var(--peach);border-color:transparent}.stat.lime{background:var(--lime);border-color:transparent}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tools .in{max-width:360px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:10px;font:600 13px var(--head);color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.row.off{background:#FDF1F1;border-color:#F3C4C4}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;overflow:hidden;font:700 17px var(--head)}
+.av svg{width:26px;height:26px}.av img{width:100%;height:100%;object-fit:cover}
+.av .ava{width:100%;height:100%;border-radius:0;display:grid;place-items:center}.av .ini{font:700 17px var(--head)}
+.who b{font:600 15px var(--head)}.who a{font:500 12.5px var(--mono);color:var(--blue)}
+.who .meta{font-size:12.5px;color:var(--dim);margin-top:2px}
+.who .rs{font-size:12.5px;color:var(--bad);margin-top:4px}
+.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;font:600 11px var(--mono);padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--mut);margin-left:6px;vertical-align:2px}
+.pill.bad{background:#FADADA;color:#8A1F1F}
+.links{grid-column:1/-1;display:none;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
+.row.open .links{display:block}
+.links div{display:flex;gap:8px;padding:4px 0;min-width:0}
+.links span{color:var(--mut);white-space:nowrap}.links a{color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gate{max-width:460px;margin:12vh auto;text-align:center}
+.gate h1{margin-bottom:10px}.gate p{color:var(--mut);margin-bottom:20px}
+@media (max-width:460px){.top .wrap{gap:8px}.top .tag{display:none}.top .btn{padding:7px 10px}}
+@media (min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}.row{grid-template-columns:auto 1fr auto}.acts{grid-column:auto;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><span class="sq">t</span><span>tautanku<i>.</i></span></a><span class="tag">admin</span><span class="sp"></span><a class="btn sm" href="/dashboard/">Dashboard</a><button class="btn sm" id="lockBtn" style="display:none">🔒 Kunci</button><button class="btn sm" id="out">Keluar</button></div></header>
+<main class="wrap" id="app"><div class="spin"></div></main>
+<script src="/assets/config.js"></script>
+<script type="module">
+import { getTK, esc, safeUrl, toast, demoBanner, adminHash, ADMIN_SESSION_HOURS } from '/assets/core.js';
+import { avatarHTML } from '/assets/profile.js';
+const $ = id => document.getElementById(id), app = $('app');
+const tk = await getTK(); demoBanner(tk);
+let all = [], filter = 'all', qtxt = '', me, tab = 'users', site = {};
+$('out').onclick = async () => { if (me) await tk.adminLock(me.uid); tk.signOut(); };
+$('lockBtn').onclick = async () => { await tk.adminLock(me.uid); $('lockBtn').style.display = 'none'; all = []; lockScreen('Panel admin sudah dikunci.'); };
+async function lockScreen(note) {
+  const hasPw = await tk.adminHasPassword();
+  const setup = tk.mode === 'demo' && !hasPw;
+  app.innerHTML = `<div class="gate" style="text-align:left;max-width:420px">
+    <div style="width:56px;height:56px;border-radius:17px;background:var(--navy);color:var(--acc);display:grid;place-items:center;margin-bottom:16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div>
+    <h1>${setup ? 'Buat kata sandi admin' : 'Panel admin terkunci'}</h1>
+    <p>${setup ? 'Belum ada kata sandi admin. Buat sekarang (minimal 8 karakter). Kata sandi ini diminta setiap membuka panel admin.' : 'Masukkan kata sandi admin untuk melanjutkan. Sesi berlaku ' + ADMIN_SESSION_HOURS + ' jam atau sampai kamu menekan Kunci/Keluar.'}</p>
+    ${note ? `<p class="msg ok" style="margin:-8px 0 14px">${esc(note)}</p>` : ''}
+    <form id="lockForm" autocomplete="off">
+      <label class="f"><span>Kata sandi admin</span><input class="in" id="apw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" required></label>
+      ${setup ? '<label class="f"><span>Ulangi kata sandi</span><input class="in" id="apw2" type="password" autocomplete="new-password" required></label>' : ''}
+      <button class="btn p" style="width:100%" id="abtn">${setup ? 'Simpan & buka panel' : 'Buka panel admin'}</button>
+      <div class="msg" id="amsg" role="alert"></div>
+    </form>
+    ${tk.mode !== 'demo' ? `<details style="margin-top:22px;border:0;padding:0"><summary style="font:600 13.5px var(--head);color:var(--mut);cursor:pointer">Belum mengatur kata sandi admin? Buat hash untuk Firebase Console</summary>
+      <p style="font-size:13px;margin:10px 0">Ketik kata sandi baru, salin hash-nya, lalu simpan di Firestore: koleksi <code>adminSecret</code>, dokumen <code>main</code>, field <code>hash</code> (string). Kata sandi aslinya tidak disimpan di mana pun.</p>
+      <div style="display:flex;gap:8px"><input class="in" id="hpw" type="password" placeholder="Kata sandi admin baru (min. 8)"><button type="button" class="btn sm" id="hbtn">Buat hash</button></div>
+      <input class="in mono" id="hout" readonly style="margin-top:8px;font-size:12px" placeholder="hash muncul di sini"></details>` : ''}
+  </div>`;
+  setTimeout(() => $('apw').focus(), 50);
+  let tries = 0;
+  $('lockForm').onsubmit = async e => {
+    e.preventDefault(); const pw = $('apw').value, m = $('amsg'), b = $('abtn');
+    if (pw.length < 8) { m.className = 'msg bad'; m.textContent = 'Minimal 8 karakter.'; return; }
+    if (setup && pw !== $('apw2').value) { m.className = 'msg bad'; m.textContent = 'Kata sandi tidak sama.'; return; }
+    if (tries >= 5) { m.className = 'msg bad'; m.textContent = 'Terlalu banyak percobaan. Muat ulang halaman dan coba lagi nanti.'; return; }
+    b.disabled = true; b.textContent = 'Memeriksa…';
+    try { if (setup) await tk.adminSetupPassword(pw); await tk.adminUnlock(me.uid, pw); $('lockBtn').style.display = ''; await load(); }
+    catch (x) { tries++; m.className = 'msg bad'; m.textContent = x.message || 'Gagal'; b.disabled = false; b.textContent = setup ? 'Simpan & buka panel' : 'Buka panel admin'; await new Promise(r => setTimeout(r, 600 * tries)); }
+  };
+  const hb = $('hbtn'); if (hb) hb.onclick = async () => { const v = $('hpw').value; if (v.length < 8) { toast('Minimal 8 karakter', 'bad'); return; } $('hout').value = await adminHash(v); $('hout').select(); };
+}
+tk.onAuth(async u => {
+  if (!u) { location.replace('/masuk/'); return; }
+  me = u;
+  if (!(await tk.isAdmin(u.uid))) { app.innerHTML = `<div class="gate"><h1>Bukan untuk umum.</h1><p>Akun <b>${esc(u.email || u.name)}</b> tidak punya akses admin.</p><a class="btn p" href="/dashboard/">Ke dashboard</a></div>`; return; }
+  if (await tk.adminUnlocked(u.uid)) { $('lockBtn').style.display = ''; await load(); } else lockScreen();
+});
+async function load() {
+  try { [all, site] = await Promise.all([tk.adminList(), tk.getSite()]); } catch (e) { app.innerHTML = `<div class="gate"><h1>Gagal memuat.</h1><p>${esc(e.message)}</p></div>`; return; }
+  all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); draw();
+}
+function bindTabs() { $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; draw(); } }; }
+function drawSite(tabs) {
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}
+  <div class="card" style="padding:22px;max-width:760px">
+    <h2 style="font:700 20px var(--head);margin-bottom:6px">Pengaturan platform</h2>
+    <p class="muted" style="font-size:14px;margin-bottom:18px">Berlaku untuk seluruh tautanku. Perubahan langsung terlihat setelah disimpan.</p>
+    <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="sOpen" ${site.signupOpen !== false ? 'checked' : ''}> Pendaftaran halaman baru dibuka</label>
+    <p class="muted" style="font-size:12.5px;margin:0 0 18px 27px">Matikan saat perawatan atau uji coba. Pengguna lama tetap bisa masuk dan mengedit halamannya.</p>
+    <label class="f"><span>Pengumuman</span><textarea class="in" id="sAnn" maxlength="200" placeholder="Contoh: Fitur statistik klik segera hadir!">${esc(site.announce || '')}</textarea><small>Tampil di beranda dan dashboard semua pengguna. Maks. 200 karakter.</small></label>
+    <label class="chk" style="margin-bottom:18px"><input type="checkbox" id="sAnnOn" ${site.announceOn ? 'checked' : ''}> Tampilkan pengumuman</label>
+    <button class="btn p" id="sSave">Simpan pengaturan</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+    <h3 style="font:700 16px var(--head);margin-bottom:8px">Info teknis</h3>
+    <p class="muted mono" style="font-size:12.5px;line-height:1.8">mode: ${tk.mode}${tk.mode === 'demo' ? ' (data hanya di browser ini)' : ''}<br>project: ${esc(((window.TK_CONFIG || {}).FIREBASE || {}).projectId || '-')}<br>halaman: ${all.length} · ditangguhkan: ${all.filter(p => p.disabled).length}<br>pengaturan terakhir diubah: ${site.updatedAt ? new Date(site.updatedAt).toLocaleString('id-ID') : '-'}</p>
+  </div>`;
+  bindTabs();
+  $('sSave').onclick = async () => { try { site = await tk.saveSite({ signupOpen: $('sOpen').checked, announce: $('sAnn').value.trim().slice(0, 200), announceOn: $('sAnnOn').checked }); site = await tk.getSite(); toast('Pengaturan platform disimpan'); drawSite(document.getElementById('tabs').outerHTML); } catch (e) { toast(e.message || 'Gagal', 'bad'); } };
+}
+function fmt(t) { return t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; }
+function draw() {
+  const week = Date.now() - 7 * 864e5;
+  const n = all.length, off = all.filter(p => p.disabled).length, nw = all.filter(p => (p.createdAt || 0) > week).length, lk = all.reduce((s, p) => s + (p.links || []).filter(x => !x.hidden).length, 0);
+  let list = all.filter(p => filter === 'all' || (filter === 'off' ? p.disabled : !p.disabled));
+  if (qtxt) list = list.filter(p => [p.username, p.title, p.email].join(' ').toLowerCase().includes(qtxt));
+  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (tab === 'site') { drawSite(tabs); return; }
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}
+  <div class="stats"><div class="stat"><b>${n}</b><span>Total halaman</span></div><div class="stat sky"><b>${nw}</b><span>Baru 7 hari terakhir</span></div><div class="stat peach"><b>${off}</b><span>Ditangguhkan</span></div><div class="stat lime"><b>${lk}</b><span>Tautan aktif</span></div></div>
+  <div class="tools"><input class="in" id="q" placeholder="Cari username, nama, atau email…" value="${esc(qtxt)}"><div class="seg" id="flt">${[['all', 'Semua'], ['on', 'Aktif'], ['off', 'Ditangguhkan']].map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('')}</div><button class="btn sm" id="rl">↻ Muat ulang</button></div>
+  <div class="list">${list.length ? list.map(row).join('') : '<p class="muted">Tidak ada data.</p>'}</div>`;
+  $('q').oninput = e => { qtxt = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); };
+  $('rl').onclick = load; bindTabs();
+  $('flt').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; draw(); } };
+}
+function row(p) {
+  const L = (p.links || []);
+  return `<div class="row${p.disabled ? ' off' : ''}" data-u="${esc(p.username)}">
+    <div class="av">${avatarHTML(p.avatar, p.title || p.username)}</div>
+    <div class="who"><b>${esc(p.title || p.username)}</b>${p.disabled ? '<span class="pill bad">ditangguhkan</span>' : ''}${p.uid === me.uid ? '<span class="pill">kamu</span>' : ''}<br><a href="/${esc(p.username)}" target="_blank" rel="noopener">/${esc(p.username)}</a>
+      <div class="meta">${esc(p.email || '-')} · daftar ${fmt(p.createdAt)} · ${L.length} tautan</div>${p.disabled && p.disabledReason ? `<div class="rs">Alasan: ${esc(p.disabledReason)}</div>` : ''}</div>
+    <div class="acts"><button class="btn sm" data-a="links">Tautan</button>${p.disabled ? '<button class="btn sm" data-a="on">Aktifkan</button>' : `<button class="btn sm" data-a="off" ${p.uid === me.uid ? 'disabled' : ''}>Tangguhkan</button>`}<button class="btn sm d" data-a="del" ${p.uid === me.uid ? 'disabled' : ''}>Hapus</button></div>
+    <div class="links">${L.length ? L.map(x => `<div><span>${esc(x.group || 'utama')}${x.hidden ? ' · disembunyikan' : ''}</span><b>${esc(x.label || '-')}</b>${safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.url)}</a>` : `<span>${esc(x.url || '')}</span>`}</div>`).join('') : '<span>Belum ada tautan.</span>'}</div>
+  </div>`;
+}
+app.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const r = b.closest('.row'), name = r.dataset.u, p = all.find(x => x.username === name);
+  if (b.dataset.a === 'links') { r.classList.toggle('open'); return; }
+  try {
+    if (b.dataset.a === 'off') { const why = prompt('Alasan menangguhkan @' + name + ' (akan terlihat oleh pemilik halaman):', 'Melanggar ketentuan layanan'); if (why == null) return; await tk.adminSetDisabled(name, true, why.slice(0, 200)); toast('@' + name + ' ditangguhkan'); }
+    if (b.dataset.a === 'on') { await tk.adminSetDisabled(name, false); toast('@' + name + ' diaktifkan kembali'); }
+    if (b.dataset.a === 'del') { if (prompt('Hapus permanen halaman @' + name + '? Ketik username untuk konfirmasi:') !== name) return; await tk.adminDelete(name); toast('@' + name + ' dihapus'); }
+    await load();
+  } catch (x) { toast(x.message || 'Gagal', 'bad'); }
+});
+</script>
+</body>
+</html>

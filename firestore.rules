@@ -1,0 +1,89 @@
+rules_version = '2';
+// tautanku · aturan keamanan Firestore
+// Salin seluruh isi file ini ke Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    // Admin = terdaftar di /admins DAN sudah membuka kunci dengan kata sandi admin (sesi maks. 12 jam)
+    function isAdminAcct() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function isAdmin() {
+      return isAdminAcct()
+        && exists(/databases/$(db)/documents/adminSessions/$(request.auth.uid))
+        && get(/databases/$(db)/documents/adminSessions/$(request.auth.uid)).data.exp > request.time;
+    }
+    function validName(n) { return n is string && n.matches('^[a-z0-9][a-z0-9._-]{2,29}$'); }
+    function signupOpen() {
+      return !exists(/databases/$(db)/documents/config/site)
+        || get(/databases/$(db)/documents/config/site).data.get('signupOpen', true) != false;
+    }
+    function okProfile(d) {
+      return d.keys().hasAll(['uid', 'username', 'disabled'])
+        && (!('links' in d) || (d.links is list && d.links.size() <= 60))
+        && (!('bio' in d) || (d.bio is string && d.bio.size() <= 300))
+        && (!('title' in d) || (d.title is string && d.title.size() <= 60));
+    }
+
+    // Akun: menyimpan username milik setiap pengguna (satu akun = satu username)
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && validName(request.resource.data.username)
+        && getAfter(/databases/$(db)/documents/profiles/$(request.resource.data.username)).data.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.username == resource.data.username;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Halaman publik: id dokumen = username
+    match /profiles/{name} {
+      allow get: if resource == null || resource.data.disabled != true
+        || (signedIn() && (resource.data.uid == request.auth.uid || isAdmin()));
+      allow list: if isAdmin();
+      allow create: if signedIn() && validName(name)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username == name
+        && request.resource.data.disabled == false
+        && okProfile(request.resource.data)
+        && signupOpen()
+        && !exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.username == name;
+      allow update: if signedIn() && okProfile(request.resource.data) && (
+        isAdmin() || (
+          resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.username == name
+          && request.resource.data.disabled == resource.data.disabled
+          && request.resource.data.get('disabledReason', '') == resource.data.get('disabledReason', '')
+        ));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // Pengaturan platform (pengumuman, buka/tutup pendaftaran): dibaca semua, ditulis admin
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Sesi admin: dibuat hanya jika hash kata sandi cocok dengan /adminSecret/main
+    match /adminSessions/{uid} {
+      allow create, update: if isAdminAcct() && request.auth.uid == uid
+        && exists(/databases/$(db)/documents/adminSecret/main)
+        && request.resource.data.hash == get(/databases/$(db)/documents/adminSecret/main).data.hash
+        && request.resource.data.exp is timestamp
+        && request.resource.data.exp <= request.time + duration.value(12, 'h');
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow read: if false;
+    }
+
+    // Hash kata sandi admin: diisi manual di Firebase Console, tidak bisa dibaca/ditulis dari website
+    match /adminSecret/{doc} {
+      allow read, write: if false;
+    }
+
+    // Daftar admin: dibuat manual lewat Firebase Console (tidak bisa ditulis dari website)
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

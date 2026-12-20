@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tautanku · satu tautan untuk semua yang kamu bagikan</title>
+<meta name="description" content="Buat halaman link in bio gratis: tautan, sosial media, rekomendasi produk afiliasi, dan info terbaru dalam satu alamat tautanku.my.id/namakamu.">
+<meta property="og:title" content="tautanku · satu tautan untuk semua">
+<meta property="og:description" content="Halaman link in bio gratis dengan alamat tautanku.my.id/namakamu.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding:36px 0 70px;align-items:center}.hero>div{min-width:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12.5px var(--mono);color:var(--mut);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+.eyebrow b{color:var(--acc)}
+h1.big{font:700 clamp(44px,9vw,92px)/.92 var(--head);letter-spacing:-.045em;margin:20px 0 18px}
+h1.big em{font-style:normal;background:var(--acc);color:#1A1206;padding:0 .14em;border-radius:.16em;display:inline-block;transform:rotate(-2deg)}
+h1.big .bl{color:var(--blue)}
+.lead{font-size:clamp(16px,2.2vw,19px);color:var(--mut);max-width:520px}
+.claim{display:flex;align-items:center;margin-top:28px;background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:6px 6px 6px 16px;max-width:520px;box-shadow:6px 6px 0 var(--ink)}
+.claim .pre{font:600 15px var(--mono);color:var(--mut);white-space:nowrap}
+.claim input{flex:1;min-width:60px;border:0;outline:0;background:transparent;font:600 15px var(--mono);padding:10px 4px}
+.claim .btn{border-radius:13px}
+.hint{font-size:13px;color:var(--dim);margin-top:12px}
+.hint b{color:var(--ink)}
+.phone{justify-self:center;width:min(360px,88vw);aspect-ratio:9/18.5;border-radius:44px;background:var(--ink);padding:11px;box-shadow:0 40px 80px -40px rgba(20,22,28,.6),18px 18px 0 -2px var(--peach);transform:rotate(2.5deg);position:relative}
+.phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg)}
+.phone .stk{position:absolute;left:-26px;top:70px;transform:rotate(-10deg);background:var(--lime);color:#1d2408;font:700 12px var(--mono);padding:7px 11px;border-radius:10px;box-shadow:var(--shadow);z-index:2}
+.phone .stk2{left:auto;right:-30px;top:auto;bottom:90px;background:var(--sky);color:var(--navy);transform:rotate(8deg)}
+.mqw{overflow:hidden;padding:14px 0}.mq{overflow:hidden;background:var(--ink);color:var(--bg);padding:16px 0;font:700 clamp(18px,3vw,26px) var(--head);letter-spacing:-.02em;white-space:nowrap;transform:rotate(-1.2deg);margin:0 -20px;width:calc(100% + 40px)}
+.mq div{display:inline-block;animation:mq 30s linear infinite}
+.mq span{margin:0 22px}.mq i{font-style:normal;color:var(--acc)}
+@keyframes mq{to{transform:translateX(-50%)}}
+section.s{padding:90px 0 20px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:26px}
+.sh b{font:600 13px var(--mono);color:var(--acc)}
+.sh h2{font:700 clamp(30px,5vw,52px)/1 var(--head);letter-spacing:-.035em}
+.bento{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.tile{border-radius:26px;padding:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);min-height:170px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.tile h3{font:700 20px/1.1 var(--head);letter-spacing:-.02em;margin-top:auto}
+.tile p{color:var(--mut);font-size:14px;margin-top:8px}
+.tile .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--bg)}
+.tile .ic svg{width:22px;height:22px}
+.tile.w{grid-column:span 2}
+.tile.navy{background:var(--navy);color:#F4F1EA;border-color:transparent}.tile.navy p{color:rgba(244,241,234,.75)}.tile.navy .ic{background:rgba(255,255,255,.1);color:var(--acc)}
+.tile.sky{background:var(--sky);border-color:transparent}.tile.peach{background:var(--peach);border-color:transparent}.tile.lime{background:var(--lime);border-color:transparent}
+.tile.acc{background:var(--acc);border-color:transparent;color:#1A1206}.tile.acc p{color:rgba(26,18,6,.75)}.tile.acc .ic{background:rgba(26,18,6,.1)}
+.tile .bignum{font:700 64px/1 var(--head);letter-spacing:-.05em}
+.term{font:500 13px/1.7 var(--mono);background:rgba(255,255,255,.06);border-radius:14px;padding:14px;margin-bottom:16px;color:rgba(244,241,234,.85)}
+.term b{color:var(--acc)}.term i{font-style:normal;color:#7FA4FF}
+.steps{display:grid;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.step .n{flex:none;width:44px;height:44px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 18px var(--head)}
+.step h3{font:700 18px var(--head);letter-spacing:-.01em}.step p{color:var(--mut);font-size:14.5px;margin-top:4px}
+details{border-bottom:1px solid var(--line);padding:18px 2px}
+summary{font:600 17px var(--head);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font:500 22px var(--head);color:var(--acc);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mut);margin-top:10px;max-width:760px}
+.end{margin:80px 0 30px;border-radius:32px;background:var(--ink);color:var(--bg);padding:clamp(28px,6vw,64px);display:grid;gap:22px;position:relative;overflow:hidden}
+.end h2{font:700 clamp(32px,6vw,64px)/.95 var(--head);letter-spacing:-.04em;max-width:760px}
+.end h2 em{font-style:normal;color:var(--acc)}
+.end .glow{position:absolute;right:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--acc),transparent 65%);opacity:.35}
+body>.annc{background:var(--navy);color:#F4F1EA;text-align:center;padding:10px 16px;font:500 14px var(--body)}
+footer.ft{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
+footer.ft a:hover{color:var(--ink)}
+footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
+@media (min-width:900px){
+  .hero{grid-template-columns:1.15fr .85fr;padding:50px 0 90px}
+  .bento{grid-template-columns:repeat(4,1fr)}
+  .tile.tall{grid-row:span 2}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .end{grid-template-columns:1fr auto;align-items:end}
+}
+@media (max-width:560px){.claim{padding-left:12px}.claim .btn{padding:10px 12px}.nav .links a.tx{display:none}.claim{box-shadow:4px 4px 0 var(--ink)}.claim .pre{font-size:13px}.claim input{font-size:14px}.phone .stk{left:-8px}.phone .stk2{right:-8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="/"><span class="sq">t</span><span>tautanku<i>.</i></span></a>
+    <div class="links"><a class="tx" href="#fitur">Fitur</a><a class="tx" href="#tanya">Tanya jawab</a><a class="btn sm" href="/masuk/" id="navIn">Masuk</a><a class="btn sm p" href="/masuk/?daftar=1" id="navUp">Daftar gratis</a></div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><b>$</b> ls ~/semua-tautanmu<span class="cur"></span></span>
+      <h1 class="big">Satu tautan untuk <em>semua</em> yang kamu <span class="bl">bagikan.</span></h1>
+      <p class="lead">Kumpulkan sosial media, layanan, produk rekomendasi, dan info terbaru dalam satu halaman. Pasang di bio Instagram, TikTok, atau WhatsApp.</p>
+      <form class="claim" id="claim" autocomplete="off">
+        <span class="pre">tautanku.my.id/</span><input id="claimIn" placeholder="namakamu" maxlength="30" aria-label="Username yang diinginkan" spellcheck="false">
+        <button class="btn a" type="submit">Klaim →</button>
+      </form>
+      <p class="hint" id="claimHint">Gratis. Daftar pakai <b>akun Google</b> atau email.</p>
+    </div>
+    <div class="phone" aria-label="Contoh halaman tautanku">
+      <span class="stk">↗ 1 tautan saja</span><span class="stk2 stk">dark & light ✦</span>
+      <iframe id="demoFrame" src="/404.html?preview=1" title="Contoh halaman" loading="lazy" tabindex="-1"></iframe>
+    </div>
+  </header>
+</div>
+
+<div class="mqw"><div class="mq" aria-hidden="true"><div id="mqIn"></div></div></div>
+
+<div class="wrap">
+  <section class="s" id="fitur">
+    <div class="sh"><b>01</b><h2>Kecil, tapi lengkap.</h2></div>
+    <div class="bento">
+      <div class="tile navy w tall">
+        <div class="term"><b>$</b> tautanku new <i>@namakamu</i><br>✓ halaman siap di tautanku.my.id/namakamu<br><b>$</b> tautanku add <i>"Jasa live streaming"</i><br>✓ 1 tautan ditambahkan<span class="cur"></span></div>
+        <h3>Jadi dalam 2 menit</h3><p>Daftar, pilih username, tambahkan tautan. Halamanmu langsung bisa dibagikan.</p>
+      </div>
+      <div class="tile sky"><span class="ic">%%grid%%</span><h3>Tata letak bento</h3><p>Kartu besar, lebar, atau kecil. Atur mana yang paling menonjol.</p></div>
+      <div class="tile peach"><span class="ic">%%bag%%</span><h3>Rekomendasi afiliasi</h3><p>Kartu produk dengan catatan afiliasi yang jujur ke pengikut.</p></div>
+      <div class="tile lime"><span class="ic">%%moon%%</span><h3>Gelap & terang</h3><p>Ikut pengaturan HP pengunjung, atau kunci satu tema.</p></div>
+      <div class="tile acc"><span class="ic">%%palette%%</span><h3>Warnamu sendiri</h3><p>Pilih warna aksen dan avatar: inisial, ikon, atau gambar.</p></div>
+      <div class="tile w"><span class="ic">%%phone%%</span><h3>Pas di semua layar</h3><p>Satu kolom di HP, bento di tablet, dan tampilan lebar dengan kode QR di desktop.</p></div>
+      <div class="tile"><span class="ic">%%lock%%</span><h3>Masuk dengan Google</h3><p>Atau email & kata sandi. Tanpa ribet.</p></div>
+      <div class="tile"><div class="bignum">Rp0</div><h3>Gratis</h3><p>Fitur dasar gratis untuk semua.</p></div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh"><b>02</b><h2>Cara pakainya.</h2></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><h3>Daftar</h3><p>Pakai akun Google atau email. Tidak perlu kartu kredit.</p></div></div>
+      <div class="step"><span class="n">2</span><div><h3>Isi halamanmu</h3><p>Nama, bio, sosial media, tautan, dan produk rekomendasi. Pratinjau langsung di samping.</p></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Pasang di bio</h3><p>Salin tautanku.my.id/namakamu ke bio Instagram, TikTok, atau status WhatsApp.</p></div></div>
+    </div>
+  </section>
+
+  <section class="s" id="tanya">
+    <div class="sh"><b>03</b><h2>Tanya jawab.</h2></div>
+    <details><summary>Apakah benar gratis?</summary><p>Ya. Membuat akun, halaman, dan tautan tidak dipungut biaya.</p></details>
+    <details><summary>Bolehkah memasang tautan afiliasi?</summary><p>Boleh, di bagian Rekomendasi. Halamanmu otomatis menampilkan catatan bahwa tautan tersebut adalah tautan afiliasi, supaya pengikut tahu dan kamu tetap sesuai aturan platform afiliasi.</p></details>
+    <details><summary>Bisakah username diganti?</summary><p>Username dipakai sebagai alamat halaman, jadi dikunci setelah dipilih supaya tautan di bio tidak rusak. Pilih dengan teliti.</p></details>
+    <details><summary>Konten apa yang tidak boleh?</summary><p>Penipuan, judi, pornografi, ujaran kebencian, dan konten melanggar hukum. Halaman yang melanggar bisa ditangguhkan atau dihapus. Detailnya ada di <a href="/ketentuan/" style="text-decoration:underline">Ketentuan & Privasi</a>.</p></details>
+    <details><summary>Bagaimana kalau lupa kata sandi?</summary><p>Pilih "Lupa kata sandi" di halaman masuk, lalu ikuti tautan yang dikirim ke emailmu. Kalau daftar pakai Google, cukup masuk lagi dengan Google.</p></details>
+  </section>
+
+  <div class="end">
+    <span class="glow"></span>
+    <h2>Bio kamu cuma muat <em>satu</em> tautan. Bikin yang itu berarti.</h2>
+    <a class="btn a" href="/masuk/?daftar=1" style="position:relative">Buat halamanku →</a>
+  </div>
+
+  <footer class="ft">
+    <span>© <span id="yr"></span> tautanku · <a href="/ketentuan/">Ketentuan & Privasi</a></span>
+    <span class="by"><b>$</b> bin/auf --network</span>
+  </footer>
+</div>
+<script src="/assets/config.js"></script>
+<script type="module">
+import { getTK, validUsername, demoBanner } from '/assets/core.js';
+import { icon } from '/assets/profile.js';
+document.getElementById('yr').textContent = new Date().getFullYear();
+// ikon tile
+const extra = { grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>', palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>' };
+document.querySelectorAll('.tile .ic').forEach(el => { const k = el.textContent.replace(/%/g, ''); el.innerHTML = extra[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + extra[k] + '</svg>' : icon(k); });
+// marquee
+const words = ['Kreator', 'UMKM', 'Komunitas', 'Event organizer', 'Freelancer', 'Toko online', 'Musisi', 'Karang Taruna'];
+document.getElementById('mqIn').innerHTML = Array(2).fill(words.map(w => `<span>${w}</span><i>✦</i>`).join('')).join('');
+// klaim username
+const inp = document.getElementById('claimIn'), hint = document.getElementById('claimHint');
+inp.addEventListener('input', () => { inp.value = inp.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); const e = inp.value ? validUsername(inp.value) : ''; hint.innerHTML = e ? '<span style="color:var(--bad)">' + e + '</span>' : 'Gratis. Daftar pakai <b>akun Google</b> atau email.'; });
+document.getElementById('claim').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (v && validUsername(v)) { inp.focus(); return; } location.href = '/masuk/?daftar=1' + (v ? '&u=' + encodeURIComponent(v) : ''); };
+// contoh profil di mockup HP
+const sample = { username: 'timetoexplore', title: 'time to .explore', bio: 'Digital support: streaming, media sosial & konsultasi.', sticker: 'open for project ✦', theme: 'light', accent: '#FF8A2B', terminal: true,
+  avatar: { type: 'icon', icon: 'pin', bg: '#FF8A2B', fg: '#1B2440' },
+  socials: { instagram: '@timetoexplore', tiktok: '@timetoexplore', youtube: '@timetoexplore', whatsapp: '628000' },
+  cta: { label: 'Konsultasi via WhatsApp', url: 'https://wa.me/628000' }, disclosure: 'Sebagian tautan adalah tautan afiliasi.',
+  links: [{ label: 'Jasa live streaming', url: 'https://contoh.com', note: 'Multi-kamera & OBS', size: 'w', highlight: true, icon: 'play' }, { label: 'Media sosial', url: 'https://contoh.com', note: 'Konten & jadwal', icon: 'cam' }, { label: 'Konsultasi', url: 'https://contoh.com', badge: 'BARU', icon: 'rocket' }, { label: 'Mic clip-on', url: 'https://shopee.co.id', group: 'rekomendasi', badge: 'PROMO', icon: 'mic' }, { label: 'Ring light', url: 'https://tokopedia.com', group: 'rekomendasi', icon: 'star' }] };
+const fr = document.getElementById('demoFrame');
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tk-preview-ready' && e.source === fr.contentWindow) fr.contentWindow.postMessage({ type: 'tk-preview', profile: sample }, location.origin); });
+// status login
+const tk = await getTK(); demoBanner(tk);
+tk.getSite().then(st => { if (st.announceOn && st.announce) { const d = document.createElement('div'); d.className = 'annc'; d.textContent = '📣 ' + st.announce; document.body.prepend(d); } if (st.signupOpen === false) { document.getElementById('claimHint').innerHTML = '<b>Pendaftaran halaman baru sedang ditutup sementara.</b> Coba lagi nanti.'; } });
+tk.onAuth(u => { if (u) { document.getElementById('navIn').style.display = 'none'; const b = document.getElementById('navUp'); b.textContent = 'Dashboard'; b.href = '/dashboard/'; } });
+</script>
+</body>
+</html>

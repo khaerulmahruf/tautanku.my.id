@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tautanku</title>
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/profile.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/assets/config.js"></script>
+<script type="module">
+import { getTK, validUsername, toast } from '/assets/core.js';
+import { renderProfile, applyTheme, wire } from '/assets/profile.js';
+const app = document.getElementById('app'), CFG = window.TK_CONFIG || {};
+const site = location.origin;
+function show(p, preview) {
+  let ov = null; try { ov = preview ? null : localStorage.getItem('tk_view_theme'); } catch (e) {}
+  applyTheme(p, ov);
+  app.innerHTML = renderProfile(p, { siteUrl: site, preview });
+  wire(app, p, { siteUrl: site, toast });
+  if (!preview) document.title = (p.title || p.username) + ' · tautanku';
+}
+function notFound(name) {
+  applyTheme({ theme: 'auto' });
+  document.title = 'Tidak ditemukan · tautanku';
+  app.innerHTML = `<div class="empty"><div class="code">4<i>0</i>4</div><h1>${name ? 'Halaman @' + name.replace(/[<>&"]/g, '') + ' belum ada' : 'Halaman tidak ditemukan'}</h1><p>${name ? 'Username ini masih kosong. Mau jadi pemiliknya?' : 'Tautan yang Anda buka mungkin salah ketik atau sudah dihapus.'}</p><a class="btn" href="/${name ? 'masuk/?u=' + encodeURIComponent(name) : ''}">${name ? 'Klaim @' + name.replace(/[<>&"]/g, '') : 'Ke beranda'} →</a></div>`;
+}
+// mode pratinjau (dari dashboard, lewat iframe)
+if (/[?&]preview=1/.test(location.search)) {
+  window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'tk-preview') return; show(e.data.profile, true); });
+  parent.postMessage({ type: 'tk-preview-ready' }, location.origin);
+} else {
+  let name = decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '').replace(/^@/, '').toLowerCase();
+  if (!name || name.includes('/') || validUsername(name)) notFound('');
+  else {
+    const tk = await getTK();
+    const me = await new Promise(r => { const off = tk.onAuth(u => { r(u); off && off(); }); });
+    const p = await tk.getProfile(name, me && me.uid);
+    if (!p) notFound(name); else show(p, false);
+  }
+}
+</script>
+</body>
+</html>

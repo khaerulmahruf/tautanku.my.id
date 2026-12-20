@@ -1,0 +1,229 @@
+/* tautanku · lapisan data (Firebase atau mode demo) */
+const CFG = window.TK_CONFIG || {};
+const FB_VER = '10.12.2';
+export const RESERVED = ['admin','masuk','daftar','login','logout','dashboard','assets','api','app','www','mail','help','bantuan','tentang','ketentuan','privasi','syarat','kontak','404','index','tautanku','binauf','bin-auf','root','support','official','settings','pengaturan','u','p','link','links'];
+export const NAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+
+export function validUsername(n) {
+  n = String(n || '').toLowerCase();
+  if (!NAME_RE.test(n)) return 'Gunakan 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip. Awali dengan huruf/angka.';
+  if (RESERVED.includes(n)) return 'Nama ini dipakai sistem. Pilih nama lain.';
+  return '';
+}
+
+export function blankProfile(uid, username, name) {
+  return {
+    uid, username, disabled: false, disabledReason: '',
+    title: name || username, bio: '',
+    avatar: { type: 'initial', icon: 'pin', text: (name || username).slice(0, 2).toUpperCase(), bg: '#1B2440', fg: '#FF8A2B', url: '' },
+    theme: 'auto', accent: '#FF8A2B', style: { font: 'grotesk', bg: 'grain', radius: 'round' },
+    terminal: true,
+    socials: { instagram: '', tiktok: '', youtube: '', whatsapp: '', email: '', website: '' },
+    cta: { label: '', url: '' },
+    disclosure: 'Sebagian tautan di bagian Rekomendasi adalah tautan afiliasi. Saya bisa mendapat komisi kecil tanpa biaya tambahan untuk Anda.',
+    links: [],
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+}
+
+/* hash kata sandi admin: SHA-256 dari "tautanku-admin:" + kata sandi (hex) */
+export async function adminHash(pw) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tautanku-admin:' + String(pw)));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+export const ADMIN_SESSION_HOURS = 12;
+
+/* ---------------- adaptor DEMO (localStorage) ---------------- */
+function demoAdapter() {
+  const KEY = 'tk_demo_db', SKEY = 'tk_demo_session';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { auth: {}, users: {}, profiles: {}, admins: {} }; } catch (e) { return { auth: {}, users: {}, profiles: {}, admins: {} }; } };
+  const save = db => localStorage.setItem(KEY, JSON.stringify(db));
+  let listeners = [];
+  const sessionUser = () => { const db = load(); const uid = localStorage.getItem(SKEY); const a = uid && db.auth[uid]; return a ? { uid, email: a.email, name: a.name, provider: a.provider, verified: true } : null; };
+  const emit = () => { const u = sessionUser(); listeners.forEach(f => f(u)); };
+  const uidOf = s => 'demo_' + btoa(unescape(encodeURIComponent(s))).replace(/[^a-z0-9]/gi, '').slice(0, 20);
+  const delay = v => new Promise(r => setTimeout(() => r(v), 180));
+  const err = (code, msg) => Object.assign(new Error(msg), { code });
+  function loginAs(uid, rec) {
+    const db = load(); db.auth[uid] = db.auth[uid] || rec;
+    if (!Object.keys(db.admins).length) db.admins[uid] = true; // akun pertama = admin (khusus demo)
+    save(db); localStorage.setItem(SKEY, uid); emit();
+  }
+  return {
+    mode: 'demo',
+    onAuth(cb) { listeners.push(cb); setTimeout(() => cb(sessionUser()), 0); return () => { listeners = listeners.filter(f => f !== cb); }; },
+    currentUser: sessionUser,
+    async signInGoogle() {
+      const email = 'pengguna.google@contoh.com';
+      loginAs(uidOf(email), { email, name: 'Pengguna Google (demo)', provider: 'google', pw: null });
+      return delay(sessionUser());
+    },
+    async signUpEmail(email, pw, name) {
+      email = String(email).trim().toLowerCase(); const db = load(); const uid = uidOf(email);
+      if (db.auth[uid]) throw err('auth/email-already-in-use', 'Email ini sudah terdaftar. Silakan masuk.');
+      if (String(pw).length < 6) throw err('auth/weak-password', 'Kata sandi minimal 6 karakter.');
+      loginAs(uid, { email, name: name || email.split('@')[0], provider: 'password', pw: String(pw) });
+      return delay(sessionUser());
+    },
+    async signInEmail(email, pw) {
+      email = String(email).trim().toLowerCase(); const db = load(); const uid = uidOf(email); const a = db.auth[uid];
+      if (!a || a.pw !== String(pw)) throw err('auth/invalid-credential', 'Email atau kata sandi salah.');
+      localStorage.setItem(SKEY, uid); emit(); return delay(sessionUser());
+    },
+    async resetPassword() { return delay(true); },
+    async signOut() { localStorage.removeItem(SKEY); emit(); },
+    async getAccount(uid) { return delay(load().users[uid] || null); },
+    async isFree(name) { return delay(!load().profiles[name]); },
+    async claim(uid, name, display) {
+      const db = load();
+      if (db.site && db.site.signupOpen === false) throw err('closed', 'Pendaftaran halaman baru sedang ditutup sementara.');
+      if (db.users[uid]) throw err('exists', 'Akun ini sudah punya username.');
+      if (db.profiles[name]) throw err('taken', 'Username sudah dipakai.');
+      db.users[uid] = { username: name, email: (db.auth[uid] || {}).email || '', createdAt: Date.now() };
+      db.profiles[name] = blankProfile(uid, name, display);
+      save(db); return delay(db.profiles[name]);
+    },
+    async getProfile(name, viewerUid) {
+      const p = load().profiles[name]; if (!p) return delay(null);
+      const db = load();
+      if (p.disabled && p.uid !== viewerUid && !db.admins[viewerUid]) return delay(null);
+      return delay(p);
+    },
+    async saveProfile(name, data) {
+      const db = load(); const cur = db.profiles[name]; const u = sessionUser();
+      if (!cur || !u || (cur.uid !== u.uid && !db.admins[u.uid])) throw err('permission-denied', 'Tidak punya izin.');
+      const next = Object.assign({}, data, { uid: cur.uid, username: name, disabled: cur.disabled, disabledReason: cur.disabledReason, updatedAt: Date.now() });
+      db.profiles[name] = next; save(db); return delay(next);
+    },
+    async deleteMine(uid, name) { const db = load(); delete db.profiles[name]; delete db.users[uid]; delete db.auth[uid]; delete db.admins[uid]; save(db); localStorage.removeItem(SKEY); emit(); return delay(true); },
+    async isAdmin(uid) { return delay(!!load().admins[uid]); },
+    async adminList() { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); return delay(Object.values(db.profiles).map(p => Object.assign({ email: (db.users[p.uid] || {}).email || '' }, p))); },
+    async adminSetDisabled(name, on, reason) { const db = load(); { const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); } const p = db.profiles[name]; if (!p) return; p.disabled = !!on; p.disabledReason = on ? (reason || '') : ''; p.updatedAt = Date.now(); save(db); return delay(p); },
+    async adminDelete(name) { const db = load(); { const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); } const p = db.profiles[name]; if (!p) return; delete db.profiles[name]; delete db.users[p.uid]; save(db); return delay(true); },
+    async getSite() { return delay(Object.assign({ signupOpen: true, announce: '', announceOn: false }, load().site || {})); },
+    async adminHasPassword() { return delay(!!load().adminSecret); },
+    async adminSetupPassword(pw) { const db = load(); if (db.adminSecret) throw err('exists', 'Kata sandi admin sudah dibuat.'); db.adminSecret = await adminHash(pw); save(db); return true; },
+    async adminUnlock(uid, pw) { const db = load(); if (!db.admins[uid]) throw err('permission-denied', 'Akun ini bukan admin.'); if (!db.adminSecret || db.adminSecret !== await adminHash(pw)) throw err('bad', 'Kata sandi admin salah.'); db.adminSessions = db.adminSessions || {}; db.adminSessions[uid] = Date.now() + ADMIN_SESSION_HOURS * 36e5; save(db); return true; },
+    async adminUnlocked(uid) { const db = load(); return delay(!!(db.admins[uid] && db.adminSessions && db.adminSessions[uid] > Date.now())); },
+    async adminLock(uid) { const db = load(); if (db.adminSessions) delete db.adminSessions[uid]; save(db); return true; },
+    async saveSite(d) { const db = load(); { const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); } db.site = Object.assign({}, d, { updatedAt: Date.now() }); save(db); return delay(db.site); }
+  };
+}
+
+/* ---------------- adaptor FIREBASE ---------------- */
+async function firebaseAdapter(conf) {
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+  ]);
+  const app = initializeApp(conf);
+  const auth = A.getAuth(app); A.useDeviceLanguage(auth);
+  const db = F.getFirestore(app);
+  const map = u => u ? { uid: u.uid, email: u.email, name: u.displayName || (u.email || '').split('@')[0], provider: (u.providerData[0] || {}).providerId === 'google.com' ? 'google' : 'password', verified: u.emailVerified } : null;
+  const friendly = e => {
+    const m = {
+      'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk.',
+      'auth/invalid-credential': 'Email atau kata sandi salah.', 'auth/wrong-password': 'Email atau kata sandi salah.', 'auth/user-not-found': 'Email atau kata sandi salah.',
+      'auth/weak-password': 'Kata sandi minimal 6 karakter.', 'auth/invalid-email': 'Format email tidak valid.',
+      'auth/popup-closed-by-user': 'Jendela login ditutup sebelum selesai.', 'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.',
+      'auth/unauthorized-domain': 'Domain ini belum diizinkan di Firebase (Authentication → Settings → Authorized domains).',
+      'permission-denied': e.message && !/insufficient|Missing or/i.test(e.message) ? e.message : 'Tidak punya izin (panel admin mungkin terkunci). Muat ulang halaman.'
+    };
+    e.message = m[e.code] || e.message; return e;
+  };
+  const wrap = fn => async (...a) => { try { return await fn(...a); } catch (e) { throw friendly(e); } };
+  const pref = name => F.doc(db, 'profiles', name), uref = uid => F.doc(db, 'users', uid);
+  return {
+    mode: 'firebase',
+    onAuth(cb) { return A.onAuthStateChanged(auth, u => cb(map(u))); },
+    currentUser: () => map(auth.currentUser),
+    signInGoogle: wrap(async () => map((await A.signInWithPopup(auth, new A.GoogleAuthProvider())).user)),
+    signUpEmail: wrap(async (email, pw, name) => {
+      const c = await A.createUserWithEmailAndPassword(auth, email, pw);
+      if (name) await A.updateProfile(c.user, { displayName: name });
+      try { await A.sendEmailVerification(c.user); } catch (e) {}
+      return map(c.user);
+    }),
+    signInEmail: wrap(async (email, pw) => map((await A.signInWithEmailAndPassword(auth, email, pw)).user)),
+    resetPassword: wrap(async email => { await A.sendPasswordResetEmail(auth, email); return true; }),
+    signOut: () => A.signOut(auth),
+    getAccount: wrap(async uid => { const s = await F.getDoc(uref(uid)); return s.exists() ? s.data() : null; }),
+    isFree: async name => { try { const s = await F.getDoc(pref(name)); return !s.exists(); } catch (e) { return false; } },
+    claim: wrap(async (uid, name, display) => {
+      const p = blankProfile(uid, name, display);
+      const b = F.writeBatch(db);
+      b.set(uref(uid), { username: name, email: (auth.currentUser || {}).email || '', createdAt: Date.now() });
+      b.set(pref(name), p);
+      try { await b.commit(); } catch (e) { if (e.code === 'permission-denied') { const st = await F.getDoc(F.doc(db, 'config', 'site')).catch(() => null); if (st && st.exists() && st.data().signupOpen === false) e.message = 'Pendaftaran halaman baru sedang ditutup sementara.'; else e.message = 'Username tidak bisa dipakai. Coba nama lain.'; } throw e; }
+      return p;
+    }),
+    getProfile: async name => { try { const s = await F.getDoc(pref(name)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+    saveProfile: wrap(async (name, data) => {
+      const cur = (await F.getDoc(pref(name))).data();
+      const next = Object.assign({}, data, { uid: cur.uid, username: name, disabled: cur.disabled, disabledReason: cur.disabledReason || '', updatedAt: Date.now() });
+      await F.setDoc(pref(name), next); return next;
+    }),
+    deleteMine: wrap(async (uid, name) => {
+      const b = F.writeBatch(db); b.delete(pref(name)); b.delete(uref(uid)); await b.commit();
+      try { await A.deleteUser(auth.currentUser); } catch (e) { await A.signOut(auth); }
+      return true;
+    }),
+    isAdmin: async uid => { try { return (await F.getDoc(F.doc(db, 'admins', uid))).exists(); } catch (e) { return false; } },
+    adminList: wrap(async () => {
+      const [ps, us] = await Promise.all([F.getDocs(F.collection(db, 'profiles')), F.getDocs(F.collection(db, 'users'))]);
+      const em = {}; us.forEach(d => { em[d.id] = d.data().email || ''; });
+      const out = []; ps.forEach(d => out.push(Object.assign({ email: em[d.data().uid] || '' }, d.data()))); return out;
+    }),
+    adminSetDisabled: wrap(async (name, on, reason) => { await F.updateDoc(pref(name), { disabled: !!on, disabledReason: on ? (reason || '') : '', updatedAt: Date.now() }); }),
+    adminDelete: wrap(async name => {
+      const s = await F.getDoc(pref(name)); if (!s.exists()) return;
+      const b = F.writeBatch(db); b.delete(pref(name)); b.delete(uref(s.data().uid)); await b.commit(); return true;
+    }),
+    adminHasPassword: async () => true,
+    adminSetupPassword: async () => { throw Object.assign(new Error('Di mode online, kata sandi admin diatur lewat Firebase Console (lihat PANDUAN.md).'), { code: 'manual' }); },
+    adminUnlock: wrap(async (uid, pw) => {
+      const hash = await adminHash(pw);
+      try { await F.setDoc(F.doc(db, 'adminSessions', uid), { hash, exp: F.Timestamp.fromMillis(Date.now() + (ADMIN_SESSION_HOURS - 1) * 36e5) }); }
+      catch (e) { if (e.code === 'permission-denied') { e.message = 'Kata sandi admin salah (atau akun ini bukan admin).'; } throw e; }
+      try { sessionStorage.setItem('tk_admin_until', String(Date.now() + ADMIN_SESSION_HOURS * 36e5 - 60000)); } catch (e) {}
+      return true;
+    }),
+    adminUnlocked: async uid => {
+      try { await F.getDocs(F.query(F.collection(db, 'profiles'), F.limit(1))); return true; } catch (e) { return false; }
+    },
+    adminLock: async uid => { try { await F.deleteDoc(F.doc(db, 'adminSessions', uid)); } catch (e) {} try { sessionStorage.removeItem('tk_admin_until'); } catch (e) {} return true; },
+    getSite: async () => { try { const s = await F.getDoc(F.doc(db, 'config', 'site')); return Object.assign({ signupOpen: true, announce: '', announceOn: false }, s.exists() ? s.data() : {}); } catch (e) { return { signupOpen: true, announce: '', announceOn: false }; } },
+    saveSite: wrap(async d => { await F.setDoc(F.doc(db, 'config', 'site'), Object.assign({}, d, { updatedAt: Date.now() })); return d; })
+  };
+}
+
+let _tk;
+export async function getTK() {
+  if (_tk) return _tk;
+  const conf = CFG.FIREBASE || {};
+  if (conf.apiKey && conf.projectId) {
+    try { _tk = await firebaseAdapter(conf); }
+    catch (e) { console.error('Firebase gagal dimuat', e); _tk = demoAdapter(); _tk.loadError = true; }
+  } else _tk = demoAdapter();
+  return _tk;
+}
+
+/* ---------------- util umum ---------------- */
+export function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+export function safeUrl(u) {
+  u = String(u || '').trim(); if (!u || /^https?:\/\/?$/i.test(u)) return '';
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(u)) return u;
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(u)) return 'https://' + u;
+  return '';
+}
+export function toast(msg, kind) {
+  let t = document.getElementById('tk-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'tk-toast'; t.className = 'tk-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.dataset.k = kind || ''; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), kind === 'bad' ? 5000 : 2600);
+}
+export function demoBanner(tk) {
+  if (tk.mode !== 'demo') return;
+  const b = document.createElement('div'); b.className = 'tk-demo';
+  b.innerHTML = '<b>MODE DEMO</b> · data hanya tersimpan di browser ini' + (tk.loadError ? ' (Firebase gagal dimuat)' : '');
+  document.body.appendChild(b);
+}

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /masuk/
+Sitemap: https://tautanku.my.id/sitemap.xml

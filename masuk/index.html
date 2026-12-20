@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Masuk · tautanku</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.shell{min-height:100vh;display:grid}
+.side{display:none}
+.main{display:flex;flex-direction:column;padding:0 20px 40px}
+.box{width:100%;max-width:420px;margin:4vh auto 0}
+h1{font:700 clamp(32px,6vw,44px)/1 var(--head);letter-spacing:-.04em;margin-bottom:8px}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{color:var(--mut);margin-bottom:24px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:20px}
+.tabs button{border:0;background:transparent;padding:9px;border-radius:10px;font:600 14px var(--head);color:var(--mut)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.gbtn{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--ink);background:var(--card);font:600 15px var(--head);display:flex;justify-content:center;align-items:center;gap:10px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.gbtn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12.5px;margin:22px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.full{width:100%}
+.link{background:none;border:0;color:var(--mut);font-size:13.5px;text-decoration:underline;padding:0}
+.fine{font-size:12.5px;color:var(--dim);margin-top:16px}
+.fine a{text-decoration:underline}
+.uname{display:flex;align-items:center;border:1px solid var(--line);border-radius:13px;background:var(--card);padding-left:13px}
+.uname:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,22,28,.08)}
+.uname span{font:600 14px var(--mono);color:var(--dim);white-space:nowrap}
+.uname input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:12px 10px 12px 2px;font:600 14px var(--mono)}
+.st{font-size:13px;margin-top:6px;min-height:19px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.hide{display:none!important}
+@media (min-width:960px){
+  .shell{grid-template-columns:1fr 1fr}
+  .side{display:flex;flex-direction:column;justify-content:space-between;background:var(--navy);color:#F4F1EA;padding:36px 44px;position:relative;overflow:hidden}
+  .side .brand .sq{background:var(--acc);color:var(--navy)}
+  .side h2{font:700 clamp(40px,4.4vw,60px)/.95 var(--head);letter-spacing:-.045em;max-width:520px}
+  .side h2 em{font-style:normal;color:var(--acc)}
+  .side .term{font:500 14px/1.8 var(--mono);color:rgba(244,241,234,.75);background:rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;max-width:440px}
+  .side .term b{color:var(--acc)}.side .term i{font-style:normal;color:#9DB8FF}
+  .side .glow{position:absolute;right:-140px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--acc),transparent 65%);opacity:.3}
+  .box{margin-top:12vh}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <span class="glow"></span>
+    <a class="brand" href="/"><span class="sq">t</span><span>tautanku<i>.</i></span></a>
+    <h2>Satu tautan.<br>Semua <em>tentangmu.</em></h2>
+    <div class="term"><b>$</b> whoami<br><i>kreator · umkm · komunitas</i><br><b>$</b> ls ~/tautan<br>instagram  tiktok  toko  jadwal<span class="cur"></span></div>
+  </aside>
+  <main class="main">
+    <nav class="nav"><a class="brand" href="/"><span class="sq">t</span><span>tautanku<i>.</i></span></a><a class="btn sm g" href="/">← Beranda</a></nav>
+
+    <!-- langkah 1: masuk / daftar -->
+    <div class="box" id="stepAuth">
+      <h1 id="ttl">Selamat datang <em>kembali.</em></h1>
+      <p class="sub" id="sub">Masuk untuk mengelola halamanmu.</p>
+      <div class="tabs" role="tablist"><button id="tIn" class="on" role="tab">Masuk</button><button id="tUp" role="tab">Daftar</button></div>
+      <button class="gbtn" id="google" type="button"><svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="gLbl">Masuk dengan Google</span></button>
+      <div class="or">atau dengan email</div>
+      <form id="form" novalidate>
+        <label class="f hide" id="fName"><span>Nama</span><input class="in" id="name" autocomplete="name" maxlength="60"></label>
+        <label class="f"><span>Email</span><input class="in" id="email" type="email" autocomplete="email" required></label>
+        <label class="f" id="fPw"><span>Kata sandi</span><input class="in" id="pw" type="password" autocomplete="current-password" minlength="6" required><small id="pwHint" class="hide">Minimal 6 karakter.</small></label>
+        <button class="btn p full" id="go" type="submit">Masuk</button>
+        <div class="msg" id="msg" role="alert"></div>
+        <button class="link" type="button" id="forgot">Lupa kata sandi?</button>
+      </form>
+      <p class="fine">Dengan melanjutkan, kamu setuju dengan <a href="/ketentuan/">Ketentuan & Privasi</a>.</p>
+    </div>
+
+    <!-- langkah 2: pilih username -->
+    <div class="box hide" id="stepName">
+      <span class="tag">langkah terakhir</span>
+      <h1 style="margin-top:14px">Pilih <em>username.</em></h1>
+      <p class="sub">Ini jadi alamat halamanmu dan <b>tidak bisa diganti</b> nanti.</p>
+      <form id="nameForm" novalidate>
+        <div class="uname"><span>tautanku.my.id/</span><input id="uname" maxlength="30" autocomplete="off" spellcheck="false" placeholder="namakamu"></div>
+        <div class="st" id="ust"></div>
+        <label class="f" style="margin-top:14px"><span>Nama yang tampil di halaman</span><input class="in" id="disp" maxlength="60"></label>
+        <button class="btn a full" id="claimBtn" type="submit" disabled>Buat halamanku →</button>
+        <div class="msg" id="nmsg" role="alert"></div>
+      </form>
+      <p class="fine">Masuk sebagai <b id="who"></b> · <button class="link" id="out" type="button">Keluar</button></p>
+    </div>
+  </main>
+</div>
+<script src="/assets/config.js"></script>
+<script type="module">
+import { getTK, validUsername, demoBanner, toast } from '/assets/core.js';
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+const tk = await getTK(); demoBanner(tk);
+let mode = q.get('daftar') ? 'up' : 'in', busy = false, me = null;
+function setMode(m) {
+  mode = m; const up = m === 'up';
+  $('tIn').classList.toggle('on', !up); $('tUp').classList.toggle('on', up);
+  $('fName').classList.toggle('hide', !up); $('pwHint').classList.toggle('hide', !up); $('forgot').classList.toggle('hide', up);
+  $('go').textContent = up ? 'Buat akun' : 'Masuk'; $('gLbl').textContent = up ? 'Daftar dengan Google' : 'Masuk dengan Google';
+  $('ttl').innerHTML = up ? 'Buat halaman <em>gratis.</em>' : 'Selamat datang <em>kembali.</em>';
+  $('sub').textContent = up ? 'Daftar dalam hitungan detik, lalu pilih username.' : 'Masuk untuk mengelola halamanmu.';
+  $('pw').autocomplete = up ? 'new-password' : 'current-password'; $('msg').textContent = '';
+}
+setMode(mode);
+$('tIn').onclick = () => setMode('in'); $('tUp').onclick = () => setMode('up');
+function err(e, el) { el = el || $('msg'); el.className = 'msg bad'; el.textContent = e.message || String(e); }
+async function run(fn) { if (busy) return; busy = true; document.body.style.cursor = 'progress'; try { await fn(); } catch (e) { err(e); } finally { busy = false; document.body.style.cursor = ''; } }
+$('google').onclick = () => run(() => tk.signInGoogle());
+$('form').onsubmit = e => { e.preventDefault(); const em = $('email').value.trim(), pw = $('pw').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return err(new Error('Masukkan email yang valid.'));
+  if (pw.length < 6) return err(new Error('Kata sandi minimal 6 karakter.'));
+  run(() => mode === 'up' ? tk.signUpEmail(em, pw, $('name').value.trim()) : tk.signInEmail(em, pw)); };
+$('forgot').onclick = () => { const em = $('email').value.trim(); if (!em) { err(new Error('Isi email dulu, lalu klik "Lupa kata sandi" lagi.')); $('email').focus(); return; }
+  run(async () => { await tk.resetPassword(em); const m = $('msg'); m.className = 'msg ok'; m.textContent = 'Jika email terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim.'; }); };
+$('out').onclick = () => tk.signOut();
+
+// langkah username
+let chkT, lastOk = '';
+const uIn = $('uname');
+uIn.addEventListener('input', () => {
+  uIn.value = uIn.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); const v = uIn.value, st = $('ust'); lastOk = ''; $('claimBtn').disabled = true; clearTimeout(chkT);
+  if (!v) { st.textContent = ''; return; }
+  const e = validUsername(v); if (e) { st.className = 'st bad'; st.textContent = e; return; }
+  st.className = 'st'; st.textContent = 'Memeriksa…';
+  chkT = setTimeout(async () => { const free = await tk.isFree(v); if (uIn.value !== v) return; st.className = 'st ' + (free ? 'ok' : 'bad'); st.textContent = free ? '✓ tautanku.my.id/' + v + ' tersedia' : 'Sudah dipakai. Coba variasi lain.'; if (free) { lastOk = v; $('claimBtn').disabled = false; } }, 350);
+});
+$('nameForm').onsubmit = e => { e.preventDefault(); if (!lastOk || busy) return; busy = true; $('claimBtn').disabled = true;
+  tk.claim(me.uid, lastOk, $('disp').value.trim() || lastOk).then(() => { location.href = '/dashboard/?baru=1'; }, x => { err(x, $('nmsg')); busy = false; $('claimBtn').disabled = false; }); };
+
+tk.onAuth(async u => {
+  me = u;
+  if (!u) { $('stepAuth').classList.remove('hide'); $('stepName').classList.add('hide'); return; }
+  const acc = await tk.getAccount(u.uid);
+  if (acc && acc.username) { location.replace('/dashboard/'); return; }
+  $('stepAuth').classList.add('hide'); $('stepName').classList.remove('hide');
+  const st = await tk.getSite(); if (st.signupOpen === false) { const m = $('nmsg'); m.className = 'msg bad'; m.textContent = 'Pendaftaran halaman baru sedang ditutup sementara. Coba lagi nanti.'; }
+  $('who').textContent = u.email || u.name; $('disp').value = u.name || '';
+  const pre = (q.get('u') || '').toLowerCase().replace(/[^a-z0-9._-]/g, ''); if (pre && !uIn.value) { uIn.value = pre; uIn.dispatchEvent(new Event('input')); }
+  setTimeout(() => uIn.focus(), 50);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+/* tautanku · renderer profil publik (dipakai halaman profil & pratinjau dashboard) */
+import { esc, safeUrl } from './core.js';
+
+const P = {
+  arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  play: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/>',
+  chat: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/>',
+  bag: '<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  pin: '<path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+  tt: '<path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 4.9 5.7V9.2a7.4 7.4 0 0 0 4.3 1.4V7.5a4.3 4.3 0 0 1-3.2-1.7z" fill="currentColor" stroke="none"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  cam: '<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  leaf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>',
+  store: '<path d="M4 9 5.5 4h13L20 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M4 9h16M9 20v-6h6v6"/>',
+  rocket: '<path d="M12 15l-3-3c1.5-5 5-8 10-9-1 5-4 8.5-9 10zM9 12l-4 1 2-4h4M12 15l-1 4 4-2v-4"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+};
+export const AVATAR_ICONS = ['pin', 'play', 'mic', 'cam', 'code', 'music', 'store', 'leaf', 'rocket', 'star', 'heart', 'globe'];
+export function icon(n, sz) { return '<svg viewBox="0 0 24 24"' + (sz ? ` width="${sz}" height="${sz}"` : '') + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.link) + '</svg>'; }
+
+export function avatarHTML(av, title) {
+  av = av || {}; const bg = /^#[0-9a-f]{6}$/i.test(av.bg) ? av.bg : '#1B2440', fg = /^#[0-9a-f]{6}$/i.test(av.fg) ? av.fg : '#FF8A2B';
+  const u = safeUrl(av.url);
+  if (av.type === 'url' && u) return `<span class="ava" style="background:${bg}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></span>`;
+  if (av.type === 'icon') return `<span class="ava" style="background:${bg};color:${fg}">${icon(av.icon || 'pin')}</span>`;
+  const txt = String(av.text || title || '?').slice(0, 2);
+  return `<span class="ava" style="background:${bg};color:${fg}"><span class="ini">${esc(txt)}</span></span>`;
+}
+
+function autoIcon(u) {
+  u = u.toLowerCase();
+  if (/youtu/.test(u)) return 'play'; if (/wa\.me|whatsapp/.test(u)) return 'chat'; if (/instagram/.test(u)) return 'ig'; if (/tiktok/.test(u)) return 'tt';
+  if (/shopee|tokopedia|lazada|blibli|tiktokshop|bukalapak/.test(u)) return 'bag'; if (/maps|goo\.gl\/maps/.test(u)) return 'pin';
+  if (/\.pdf|docs\.google|drive\.google|notion/.test(u)) return 'doc'; if (/calendar|event|lu\.ma/.test(u)) return 'cal'; if (/^mailto:/.test(u)) return 'mail';
+  return 'link';
+}
+function shopName(u) { const m = u.toLowerCase().match(/shopee|tokopedia|lazada|blibli|tiktok|bukalapak|amazon/); return m ? m[0][0].toUpperCase() + m[0].slice(1) : ''; }
+
+const SOC = {
+  instagram: ['Instagram', 'ig', v => /^https?:/i.test(v) ? v : 'https://instagram.com/' + v.replace(/^@/, '')],
+  tiktok: ['TikTok', 'tt', v => /^https?:/i.test(v) ? v : 'https://www.tiktok.com/@' + v.replace(/^@/, '')],
+  youtube: ['YouTube', 'play', v => /^https?:/i.test(v) ? v : 'https://youtube.com/@' + v.replace(/^@/, '')],
+  whatsapp: ['WhatsApp', 'chat', v => /^https?:/i.test(v) ? v : 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '62')],
+  email: ['Email', 'mail', v => 'mailto:' + v.replace(/^mailto:/, '')],
+  website: ['Website', 'globe', v => v]
+};
+
+function hexOn(hex) { // warna teks yang terbaca di atas aksen
+  const h = (hex || '').replace('#', ''); if (h.length !== 6) return '#1A1206';
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1A1206' : '#FFFFFF';
+}
+
+export function applyTheme(p, override) {
+  const h = document.documentElement; let th = override || p.theme || 'auto';
+  if (th === 'auto') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  h.setAttribute('data-theme', th);
+  const st = p.style || {};
+  h.setAttribute('data-font', ['grotesk', 'serif', 'mono', 'rounded'].includes(st.font) ? st.font : 'grotesk');
+  h.setAttribute('data-bg', ['grain', 'plain', 'dots', 'grid', 'glow'].includes(st.bg) ? st.bg : 'grain');
+  h.setAttribute('data-radius', ['round', 'soft', 'sharp'].includes(st.radius) ? st.radius : 'round');
+  const acc = /^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : '#FF8A2B';
+  h.style.setProperty('--acc', acc); h.style.setProperty('--on-acc', hexOn(acc));
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th === 'dark' ? '#0E1018' : '#F3EFE6';
+  return th;
+}
+
+export function renderProfile(p, opt) {
+  opt = opt || {};
+  const url = (opt.siteUrl || location.origin) + '/' + p.username;
+  const links = (p.links || []).filter(x => !x.hidden && x.label && safeUrl(x.url));
+  const by = g => links.filter(x => (x.group || 'utama') === g);
+  let h = '', d = 0;
+  const delay = () => ` style="animation-delay:${(d++) * 45}ms"`;
+  const ev = x => ` data-goatcounter-click="${esc(p.username)}-${esc(String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30))}"`;
+
+  // tile profil
+  const soc = Object.keys(SOC).map(k => { const v = String((p.socials || {})[k] || '').trim(); if (!v) return ''; const u = safeUrl(SOC[k][2](v)) || (k === 'email' ? 'mailto:' + v : ''); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOC[k][0]}">${icon(SOC[k][1])}</a>` : ''; }).join('');
+  const title = esc(p.title || p.username).replace(/\.(\S)/, '<span class="d">.</span>$1');
+  h += `<header class="t me"${delay()}><span class="glow"></span>${p.sticker ? `<span class="stk">${esc(p.sticker)}</span>` : ''}
+    <div class="row">${avatarHTML(p.avatar, p.title || p.username)}<div><h1>${title}</h1><div class="hdl">${p.terminal !== false ? '<b>$</b> ls ~/' + esc(p.username) + '<span class="cur"></span>' : '@' + esc(p.username)}</div></div></div>
+    ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}${soc ? `<nav class="soc" aria-label="Media sosial">${soc}</nav>` : ''}</header>`;
+
+  // CTA
+  const cu = safeUrl(p.cta && p.cta.url);
+  if (cu && p.cta.label) h += `<a class="t cta" href="${esc(cu)}" target="_blank" rel="noopener"${ev({ label: 'cta' })}${delay()}><span class="big">${esc(p.cta.label)}</span><span class="arr">${icon('arrow', 22)}</span></a>`;
+  // QR (desktop)
+  h += `<div class="t qr"${delay()}><span class="box" data-qr="${esc(url)}"></span><div><div class="tt">Buka di HP</div><div class="nn">Pindai untuk membuka ${esc(url.replace(/^https?:\/\//, ''))} di ponsel.</div></div></div>`;
+  // marquee
+  if (p.marquee) h += `<div class="mq" aria-hidden="true"><div>${Array(4).fill(String(p.marquee).split(',').map(s => `<span>${esc(s.trim())}</span><i>✦</i>`).join('')).join('')}</div></div>`;
+
+  // tautan utama
+  const colors = ['', 'c1', '', 'c2', '', 'c3'];
+  const main = by('utama');
+  if (main.length) {
+    main.forEach((x, i) => {
+      const u = safeUrl(x.url), sz = x.size === 'l' ? ' l' : x.size === 'w' ? ' w' : '';
+      const col = x.highlight ? ' hl' : x.color ? ' ' + ({ sky: 'c1', peach: 'c2', lime: 'c3', acc: 'ca', navy: 'cn', plain: '' }[x.color] ?? '') : ' ' + colors[i % colors.length];
+      const bd = x.badge ? `<span class="bd">${esc(x.badge)}</span>` : '';
+      h += `<a class="t${sz}${col}${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
+    });
+  }
+  // rekomendasi
+  const rec = by('rekomendasi');
+  if (rec.length) {
+    h += `</div><div class="sec"><b>//</b><h2>Rekomendasi</h2></div>`;
+    if (p.disclosure) h += `<p class="disc">${icon('info')}<span>${esc(p.disclosure)}</span></p>`;
+    h += `<div class="bento shop">`;
+    rec.forEach(x => {
+      const u = safeUrl(x.url), img = safeUrl(x.image), shop = x.shop || shopName(u);
+      h += `<a class="t prod" href="${esc(u)}" target="_blank" rel="sponsored noopener"${ev(x)}${delay()}><span class="img">${x.badge ? `<span class="bd">${esc(x.badge)}</span>` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon(x.icon || 'bag')}</span><span class="body"><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}<span class="shop">Lihat produk<span>${esc(shop)}</span></span></span></a>`;
+    });
+  }
+  // info
+  const info = by('info');
+  if (info.length) {
+    h += `</div><div class="sec"><b>//</b><h2>Info & pengumuman</h2></div><div class="bento info">`;
+    info.forEach(x => {
+      const u = safeUrl(x.url), bd = x.badge ? `<span class="bd">${esc(x.badge)}</span>` : '';
+      h += `<a class="t w${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
+    });
+  }
+  if (!links.length && !cu) h += `<div class="t w" style="min-height:0;align-items:center;justify-content:center;color:var(--mut)">${opt.preview ? 'Tambahkan tautan pertama Anda di panel kiri.' : 'Belum ada tautan.'}</div>`;
+
+  return `<div class="page"><div class="bar"><a class="brand" href="${esc(opt.siteUrl || '/')}"><span class="sq">t</span><span>tautanku<i>.</i></span></a><div class="act"><button class="ib" data-act="theme" aria-label="Ganti tema">${icon('moon')}</button><button class="ib" data-act="share" aria-label="Bagikan">${icon('share')}</button></div></div>
+  <main><div class="bento top">${h}</div></main>
+  <footer class="foot">${p.disabled ? '<p style="color:#d33;margin-bottom:8px">Halaman ini sedang ditangguhkan dan tidak tampil untuk publik.</p>' : ''}<div>Dibuat dengan</div><a href="${esc(opt.siteUrl || '/')}"><b>$</b> tautanku<span style="color:var(--dim)"> · bikin punyamu gratis</span></a></footer></div>`;
+}
+
+export function wire(root, p, opt) {
+  opt = opt || {};
+  root.querySelectorAll('[data-act=theme]').forEach(b => b.onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme'); const n = cur === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('tk_view_theme', n); } catch (e) {}
+    applyTheme(p, n);
+  });
+  root.querySelectorAll('[data-act=share]').forEach(b => b.onclick = () => {
+    const u = (opt.siteUrl || location.origin) + '/' + p.username;
+    if (navigator.share) navigator.share({ title: p.title || p.username, url: u }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => opt.toast && opt.toast('Tautan disalin'));
+  });
+  // QR asli (dimuat malas)
+  const box = root.querySelector('[data-qr]');
+  if (box && matchMedia('(min-width:1000px)').matches) {
+    const draw = () => { try { const q = window.qrcode(0, 'M'); q.addData(box.dataset.qr); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { box.closest('.qr').style.display = 'none'; } };
+    if (window.qrcode) draw(); else { const s = document.createElement('script'); s.src = '/assets/qrcode.js'; s.onload = draw; s.onerror = () => box.closest('.qr').style.display = 'none'; document.head.appendChild(s); }
+  }
+}
