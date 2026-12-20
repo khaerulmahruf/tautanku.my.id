@@ -18,10 +18,10 @@ import { getTK, validUsername, toast } from '/assets/core.js';
 import { renderProfile, applyTheme, wire } from '/assets/profile.js';
 const app = document.getElementById('app'), CFG = window.TK_CONFIG || {};
 const site = location.origin;
-function show(p, preview) {
+function show(p, preview, tws) {
   let ov = null; try { ov = preview ? null : localStorage.getItem('tk_view_theme'); } catch (e) {}
   applyTheme(p, ov);
-  app.innerHTML = renderProfile(p, { siteUrl: site, preview });
+  app.innerHTML = renderProfile(p, { siteUrl: site, preview, twibbons: tws || [] });
   wire(app, p, { siteUrl: site, toast });
   if (!preview) document.title = (p.title || p.username) + ' · tautanku';
 }
@@ -32,7 +32,7 @@ function notFound(name) {
 }
 // mode pratinjau (dari dashboard, lewat iframe)
 if (/[?&]preview=1/.test(location.search)) {
-  window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'tk-preview') return; show(e.data.profile, true); });
+  window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'tk-preview') return; show(e.data.profile, true, e.data.twibbons); });
   parent.postMessage({ type: 'tk-preview-ready' }, location.origin);
 } else {
   let name = decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '').replace(/^@/, '').toLowerCase();
@@ -41,7 +41,7 @@ if (/[?&]preview=1/.test(location.search)) {
     const tk = await getTK();
     const me = await new Promise(r => { const off = tk.onAuth(u => { r(u); off && off(); }); });
     const p = await tk.getProfile(name, me && me.uid);
-    if (!p) notFound(name); else show(p, false);
+    if (!p) notFound(name); else show(p, false, await tk.listTwibbons(name));
   }
 }
 </script>

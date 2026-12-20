@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>tautanku · satu tautan untuk semua yang kamu bagikan</title>
-<meta name="description" content="Buat halaman link in bio gratis: tautan, sosial media, rekomendasi produk afiliasi, dan info terbaru dalam satu alamat tautanku.my.id/namakamu.">
+<meta name="description" content="Buat halaman link in bio gratis: tautan, sosial media, agenda acara, twibbon, rekomendasi produk afiliasi, dan info terbaru dalam satu alamat tautanku.my.id/namakamu.">
 <meta property="og:title" content="tautanku · satu tautan untuk semua">
 <meta property="og:description" content="Halaman link in bio gratis dengan alamat tautanku.my.id/namakamu.">
 <meta property="og:image" content="/assets/og.png">
@@ -121,6 +121,8 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
       <div class="tile w"><span class="ic">%%phone%%</span><h3>Pas di semua layar</h3><p>Satu kolom di HP, bento di tablet, dan tampilan lebar dengan kode QR di desktop.</p></div>
       <div class="tile"><span class="ic">%%lock%%</span><h3>Masuk dengan Google</h3><p>Atau email & kata sandi. Tanpa ribet.</p></div>
       <div class="tile"><div class="bignum">Rp0</div><h3>Gratis</h3><p>Fitur dasar gratis untuk semua.</p></div>
+      <div class="tile w peach"><span class="ic">%%cal%%</span><h3>Agenda acara</h3><p>Pasang jadwal acara lengkap dengan tombol daftar, lokasi, dan simpan ke Google Calendar atau kalender HP.</p></div>
+      <div class="tile w navy"><span class="ic">%%frame%%</span><h3>Twibbon sendiri</h3><p>Unggah bingkai, bagikan tautannya. Pengikut memasang foto, mengatur posisi, lalu mengunduh hasilnya. Foto diproses di HP mereka, tidak diunggah.</p></div>
     </div>
   </section>
 
@@ -137,6 +139,7 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
     <div class="sh"><b>03</b><h2>Tanya jawab.</h2></div>
     <details><summary>Apakah benar gratis?</summary><p>Ya. Membuat akun, halaman, dan tautan tidak dipungut biaya.</p></details>
     <details><summary>Bolehkah memasang tautan afiliasi?</summary><p>Boleh, di bagian Rekomendasi. Halamanmu otomatis menampilkan catatan bahwa tautan tersebut adalah tautan afiliasi, supaya pengikut tahu dan kamu tetap sesuai aturan platform afiliasi.</p></details>
+    <details><summary>Bagaimana cara membuat twibbon?</summary><p>Siapkan bingkai PNG berukuran persegi (1:1) atau potret (4:5) dengan bagian tengah transparan, lalu unggah di dashboard bagian Twibbon. Kamu mendapat tautan khusus untuk dibagikan, dan twibbon juga tampil di halamanmu.</p></details>
     <details><summary>Bisakah username diganti?</summary><p>Username dipakai sebagai alamat halaman, jadi dikunci setelah dipilih supaya tautan di bio tidak rusak. Pilih dengan teliti.</p></details>
     <details><summary>Konten apa yang tidak boleh?</summary><p>Penipuan, judi, pornografi, ujaran kebencian, dan konten melanggar hukum. Halaman yang melanggar bisa ditangguhkan atau dihapus. Detailnya ada di <a href="/ketentuan/" style="text-decoration:underline">Ketentuan & Privasi</a>.</p></details>
     <details><summary>Bagaimana kalau lupa kata sandi?</summary><p>Pilih "Lupa kata sandi" di halaman masuk, lalu ikuti tautan yang dikirim ke emailmu. Kalau daftar pakai Google, cukup masuk lagi dengan Google.</p></details>
@@ -159,10 +162,10 @@ import { getTK, validUsername, demoBanner } from '/assets/core.js';
 import { icon } from '/assets/profile.js';
 document.getElementById('yr').textContent = new Date().getFullYear();
 // ikon tile
-const extra = { grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>', palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>' };
+const extra = { frame: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="11" r="4.5"/><path d="M7 18h10"/>', grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>', palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>' };
 document.querySelectorAll('.tile .ic').forEach(el => { const k = el.textContent.replace(/%/g, ''); el.innerHTML = extra[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + extra[k] + '</svg>' : icon(k); });
 // marquee
-const words = ['Kreator', 'UMKM', 'Komunitas', 'Event organizer', 'Freelancer', 'Toko online', 'Musisi', 'Karang Taruna'];
+const words = ['Kreator', 'UMKM', 'Komunitas', 'Event organizer', 'Freelancer', 'Toko online', 'Musisi', 'Organisasi'];
 document.getElementById('mqIn').innerHTML = Array(2).fill(words.map(w => `<span>${w}</span><i>✦</i>`).join('')).join('');
 // klaim username
 const inp = document.getElementById('claimIn'), hint = document.getElementById('claimHint');

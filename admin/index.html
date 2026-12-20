@@ -106,6 +106,20 @@ async function load() {
   all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); draw();
 }
 function bindTabs() { $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; draw(); } }; }
+async function drawTw(tabs) {
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}<div class="spin"></div>`; bindTabs();
+  let L = []; try { L = await tk.adminListTwibbons(); } catch (e) { app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="msg bad">${esc(e.message)}</p>`; bindTabs(); return; }
+  L.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="muted" style="margin:-6px 0 14px">${L.length} twibbon · ${L.reduce((s, t) => s + (t.uses || 0), 0)} kali dipakai</p>
+  <div class="list">${L.length ? L.map(t => `<div class="row${t.hidden ? ' off' : ''}" data-tw="${esc(t.id)}"><div class="av" style="background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/10px 10px"><img src="${esc(t.frame)}" alt="" style="object-fit:contain"></div>
+    <div class="who"><b>${esc(t.title || 'Twibbon')}</b>${t.hidden ? '<span class="pill bad">disembunyikan</span>' : ''}<br><a href="/twibbon/?id=${esc(t.id)}" target="_blank" rel="noopener">/twibbon/?id=${esc(t.id)}</a><div class="meta">oleh @${esc(t.username)} · ${t.uses || 0}× dipakai · ${fmt(t.createdAt)}</div></div>
+    <div class="acts"><button class="btn sm" data-ta="${t.hidden ? 'show' : 'hide'}">${t.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button class="btn sm d" data-ta="del">Hapus</button></div></div>`).join('') : '<p class="muted">Belum ada twibbon.</p>'}</div>`;
+  bindTabs();
+  app.querySelectorAll('[data-ta]').forEach(b => b.onclick = async () => { const id = b.closest('[data-tw]').dataset.tw; try {
+    if (b.dataset.ta === 'del') { if (!confirm('Hapus twibbon ini secara permanen?')) return; await tk.deleteTwibbon(id); }
+    else await tk.updateTwibbon(id, { hidden: b.dataset.ta === 'hide' });
+    toast('Twibbon diperbarui'); drawTw(document.getElementById('tabs').outerHTML); } catch (x) { toast(x.message || 'Gagal', 'bad'); } });
+}
 function drawSite(tabs) {
   app.innerHTML = `<h1>Panel admin</h1>${tabs}
   <div class="card" style="padding:22px;max-width:760px">
@@ -129,8 +143,9 @@ function draw() {
   const n = all.length, off = all.filter(p => p.disabled).length, nw = all.filter(p => (p.createdAt || 0) > week).length, lk = all.reduce((s, p) => s + (p.links || []).filter(x => !x.hidden).length, 0);
   let list = all.filter(p => filter === 'all' || (filter === 'off' ? p.disabled : !p.disabled));
   if (qtxt) list = list.filter(p => [p.username, p.title, p.email].join(' ').toLowerCase().includes(qtxt));
-  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['tw', 'Twibbon'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (tab === 'site') { drawSite(tabs); return; }
+  if (tab === 'tw') { drawTw(tabs); return; }
   app.innerHTML = `<h1>Panel admin</h1>${tabs}
   <div class="stats"><div class="stat"><b>${n}</b><span>Total halaman</span></div><div class="stat sky"><b>${nw}</b><span>Baru 7 hari terakhir</span></div><div class="stat peach"><b>${off}</b><span>Ditangguhkan</span></div><div class="stat lime"><b>${lk}</b><span>Tautan aktif</span></div></div>
   <div class="tools"><input class="in" id="q" placeholder="Cari username, nama, atau email…" value="${esc(qtxt)}"><div class="seg" id="flt">${[['all', 'Semua'], ['on', 'Aktif'], ['off', 'Ditangguhkan']].map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('')}</div><button class="btn sm" id="rl">↻ Muat ulang</button></div>

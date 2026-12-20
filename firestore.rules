@@ -19,6 +19,7 @@ service cloud.firestore {
     function okProfile(d) {
       return d.keys().hasAll(['uid', 'username', 'disabled'])
         && (!('links' in d) || (d.links is list && d.links.size() <= 60))
+        && (!('events' in d) || (d.events is list && d.events.size() <= 30))
         && (!('bio' in d) || (d.bio is string && d.bio.size() <= 300))
         && (!('title' in d) || (d.title is string && d.title.size() <= 60));
     }
@@ -55,6 +56,26 @@ service cloud.firestore {
           && request.resource.data.disabled == resource.data.disabled
           && request.resource.data.get('disabledReason', '') == resource.data.get('disabledReason', '')
         ));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // Twibbon: bingkai disimpan sebagai data gambar (maks. ~900 KB). Publik bisa melihat & menambah hitungan pemakaian.
+    match /twibbons/{id} {
+      allow get, list: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.id == id
+        && request.resource.data.username == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.username
+        && request.resource.data.frame is string && request.resource.data.frame.size() < 950000
+        && request.resource.data.uses == 0;
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.username == resource.data.username
+          && request.resource.data.uses == resource.data.uses
+          && request.resource.data.frame is string && request.resource.data.frame.size() < 950000)
+        || isAdmin()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
+          && request.resource.data.uses == resource.data.uses + 1);
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 

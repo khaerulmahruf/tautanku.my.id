@@ -4,6 +4,8 @@ const FB_VER = '10.12.2';
 export const RESERVED = ['admin','masuk','daftar','login','logout','dashboard','assets','api','app','www','mail','help','bantuan','tentang','ketentuan','privasi','syarat','kontak','404','index','tautanku','binauf','bin-auf','root','support','official','settings','pengaturan','u','p','link','links'];
 export const NAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
+export function rid() { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(8)); r.forEach(x => s += a[x % a.length]); return s; }
+
 export function validUsername(n) {
   n = String(n || '').toLowerCase();
   if (!NAME_RE.test(n)) return 'Gunakan 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip. Awali dengan huruf/angka.';
@@ -21,7 +23,7 @@ export function blankProfile(uid, username, name) {
     socials: { instagram: '', tiktok: '', youtube: '', whatsapp: '', email: '', website: '' },
     cta: { label: '', url: '' },
     disclosure: 'Sebagian tautan di bagian Rekomendasi adalah tautan afiliasi. Saya bisa mendapat komisi kecil tanpa biaya tambahan untuk Anda.',
-    links: [],
+    links: [], events: [],
     createdAt: Date.now(), updatedAt: Date.now()
   };
 }
@@ -95,12 +97,19 @@ function demoAdapter() {
       const next = Object.assign({}, data, { uid: cur.uid, username: name, disabled: cur.disabled, disabledReason: cur.disabledReason, updatedAt: Date.now() });
       db.profiles[name] = next; save(db); return delay(next);
     },
-    async deleteMine(uid, name) { const db = load(); delete db.profiles[name]; delete db.users[uid]; delete db.auth[uid]; delete db.admins[uid]; save(db); localStorage.removeItem(SKEY); emit(); return delay(true); },
+    async deleteMine(uid, name) { const db = load(); if (db.twibbons) Object.keys(db.twibbons).forEach(k => { if (db.twibbons[k].uid === uid) delete db.twibbons[k]; }); delete db.profiles[name]; delete db.users[uid]; delete db.auth[uid]; delete db.admins[uid]; save(db); localStorage.removeItem(SKEY); emit(); return delay(true); },
     async isAdmin(uid) { return delay(!!load().admins[uid]); },
     async adminList() { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); return delay(Object.values(db.profiles).map(p => Object.assign({ email: (db.users[p.uid] || {}).email || '' }, p))); },
     async adminSetDisabled(name, on, reason) { const db = load(); { const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); } const p = db.profiles[name]; if (!p) return; p.disabled = !!on; p.disabledReason = on ? (reason || '') : ''; p.updatedAt = Date.now(); save(db); return delay(p); },
-    async adminDelete(name) { const db = load(); { const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); } const p = db.profiles[name]; if (!p) return; delete db.profiles[name]; delete db.users[p.uid]; save(db); return delay(true); },
+    async adminDelete(name) { const db = load(); { const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); } const p = db.profiles[name]; if (!p) return; delete db.profiles[name]; delete db.users[p.uid]; if (db.twibbons) Object.keys(db.twibbons).forEach(k => { if (db.twibbons[k].uid === p.uid) delete db.twibbons[k]; }); save(db); return delay(true); },
     async getSite() { return delay(Object.assign({ signupOpen: true, announce: '', announceOn: false }, load().site || {})); },
+    async listTwibbons(username) { return delay(Object.values(load().twibbons || {}).filter(t => t.username === username).sort((a, b) => b.createdAt - a.createdAt)); },
+    async getTwibbon(id) { return delay((load().twibbons || {})[id] || null); },
+    async createTwibbon(uid, username, d) { const db = load(); db.twibbons = db.twibbons || {}; const id = rid(); db.twibbons[id] = Object.assign({ id, uid, username, title: '', caption: '', frame: '', w: 1080, h: 1080, hidden: false, uses: 0, createdAt: Date.now() }, d, { id, uid, username, uses: 0 }); save(db); return delay(id); },
+    async updateTwibbon(id, d) { const db = load(); const t = (db.twibbons || {})[id]; if (!t) throw err('nf', 'Twibbon tidak ditemukan.'); Object.assign(t, d, { id: t.id, uid: t.uid, username: t.username, uses: t.uses, updatedAt: Date.now() }); save(db); return delay(t); },
+    async deleteTwibbon(id) { const db = load(); if (db.twibbons) delete db.twibbons[id]; save(db); return delay(true); },
+    async useTwibbon(id) { const db = load(); const t = (db.twibbons || {})[id]; if (t) { t.uses = (t.uses || 0) + 1; save(db); } return true; },
+    async adminListTwibbons() { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); return delay(Object.values(db.twibbons || {})); },
     async adminHasPassword() { return delay(!!load().adminSecret); },
     async adminSetupPassword(pw) { const db = load(); if (db.adminSecret) throw err('exists', 'Kata sandi admin sudah dibuat.'); db.adminSecret = await adminHash(pw); save(db); return true; },
     async adminUnlock(uid, pw) { const db = load(); if (!db.admins[uid]) throw err('permission-denied', 'Akun ini bukan admin.'); if (!db.adminSecret || db.adminSecret !== await adminHash(pw)) throw err('bad', 'Kata sandi admin salah.'); db.adminSessions = db.adminSessions || {}; db.adminSessions[uid] = Date.now() + ADMIN_SESSION_HOURS * 36e5; save(db); return true; },
@@ -164,7 +173,9 @@ async function firebaseAdapter(conf) {
       await F.setDoc(pref(name), next); return next;
     }),
     deleteMine: wrap(async (uid, name) => {
-      const b = F.writeBatch(db); b.delete(pref(name)); b.delete(uref(uid)); await b.commit();
+      const b = F.writeBatch(db); b.delete(pref(name)); b.delete(uref(uid));
+      try { const tq = await F.getDocs(F.query(F.collection(db, 'twibbons'), F.where('uid', '==', uid))); tq.forEach(d => b.delete(d.ref)); } catch (e) {}
+      await b.commit();
       try { await A.deleteUser(auth.currentUser); } catch (e) { await A.signOut(auth); }
       return true;
     }),
@@ -177,8 +188,17 @@ async function firebaseAdapter(conf) {
     adminSetDisabled: wrap(async (name, on, reason) => { await F.updateDoc(pref(name), { disabled: !!on, disabledReason: on ? (reason || '') : '', updatedAt: Date.now() }); }),
     adminDelete: wrap(async name => {
       const s = await F.getDoc(pref(name)); if (!s.exists()) return;
-      const b = F.writeBatch(db); b.delete(pref(name)); b.delete(uref(s.data().uid)); await b.commit(); return true;
+      const b = F.writeBatch(db); b.delete(pref(name)); b.delete(uref(s.data().uid));
+      try { const tq = await F.getDocs(F.query(F.collection(db, 'twibbons'), F.where('uid', '==', s.data().uid))); tq.forEach(d => b.delete(d.ref)); } catch (e) {}
+      await b.commit(); return true;
     }),
+    listTwibbons: async username => { try { const q = await F.getDocs(F.query(F.collection(db, 'twibbons'), F.where('username', '==', username))); const o = []; q.forEach(d => o.push(d.data())); return o.sort((a, b) => b.createdAt - a.createdAt); } catch (e) { return []; } },
+    getTwibbon: async id => { try { const s = await F.getDoc(F.doc(db, 'twibbons', id)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+    createTwibbon: wrap(async (uid, username, d) => { const id = rid(); await F.setDoc(F.doc(db, 'twibbons', id), Object.assign({ title: '', caption: '', frame: '', w: 1080, h: 1080, hidden: false }, d, { id, uid, username, uses: 0, createdAt: Date.now() })); return id; }),
+    updateTwibbon: wrap(async (id, d) => { const r = F.doc(db, 'twibbons', id); const cur = (await F.getDoc(r)).data(); await F.setDoc(r, Object.assign({}, cur, d, { id: cur.id, uid: cur.uid, username: cur.username, uses: cur.uses, createdAt: cur.createdAt, updatedAt: Date.now() })); return true; }),
+    deleteTwibbon: wrap(async id => { await F.deleteDoc(F.doc(db, 'twibbons', id)); return true; }),
+    useTwibbon: async id => { try { await F.updateDoc(F.doc(db, 'twibbons', id), { uses: F.increment(1) }); } catch (e) {} return true; },
+    adminListTwibbons: wrap(async () => { const q = await F.getDocs(F.collection(db, 'twibbons')); const o = []; q.forEach(d => o.push(d.data())); return o; }),
     adminHasPassword: async () => true,
     adminSetupPassword: async () => { throw Object.assign(new Error('Di mode online, kata sandi admin diatur lewat Firebase Console (lihat PANDUAN.md).'), { code: 'manual' }); },
     adminUnlock: wrap(async (uid, pw) => {

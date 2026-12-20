@@ -57,6 +57,22 @@ const SOC = {
   website: ['Website', 'globe', v => v]
 };
 
+function pad(n) { return String(n).padStart(2, '0'); }
+function slug(t) { return String(t || 'acara').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'acara'; }
+function calDates(e) {
+  const d = e.date.replace(/-/g, '');
+  if (!e.time) { const n = new Date(e.date + 'T00:00:00'); n.setDate(n.getDate() + 1); return d + '/' + n.getFullYear() + pad(n.getMonth() + 1) + pad(n.getDate()); }
+  const st = e.time.replace(':', '') + '00'; let en = (e.end || '').replace(':', '');
+  if (!en) { const [hh, mm] = e.time.split(':').map(Number); en = pad(Math.min(hh + 2, 23)) + pad(mm); }
+  return d + 'T' + st + '/' + d + 'T' + en + '00';
+}
+function icsUrl(e) {
+  const dt = calDates(e).split('/'), allDay = !e.time;
+  const fmt = v => allDay ? ';VALUE=DATE:' + v : ';TZID=Asia/Jakarta:' + v;
+  const escI = t => String(t || '').replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tautanku//ID', 'BEGIN:VEVENT', 'UID:' + slug(e.title) + '-' + e.date + '@tautanku.my.id', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART' + fmt(dt[0]), 'DTEND' + fmt(dt[1]), 'SUMMARY:' + escI(e.title), e.place ? 'LOCATION:' + escI(e.place) : '', 'DESCRIPTION:' + escI((e.note || '') + (e.url ? ' ' + e.url : '')), 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+}
 function hexOn(hex) { // warna teks yang terbaca di atas aksen
   const h = (hex || '').replace('#', ''); if (h.length !== 6) return '#1A1206';
   const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
@@ -112,6 +128,30 @@ export function renderProfile(p, opt) {
       h += `<a class="t${sz}${col}${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
     });
   }
+  // agenda / event
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const evs = (p.events || []).filter(e => !e.hidden && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.date || ''))
+    .map(e => Object.assign({}, e, { _d: new Date(e.date + 'T00:00:00') })).sort((a, b) => a._d - b._d);
+  const up = evs.filter(e => e._d >= today), past = evs.filter(e => e._d < today).slice(-2).reverse();
+  if (up.length || past.length) {
+    h += `</div><div class="sec"><b>//</b><h2>Agenda</h2></div><div class="bento evs">`;
+    up.concat(past).forEach(e => {
+      const done = e._d < today, M = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const ru = safeUrl(e.url), mu = safeUrl(e.map);
+      const meta = [e.time ? esc(e.time) + (e.end ? '–' + esc(e.end) : '') + ' WIB' : '', e.place ? esc(e.place) : ''].filter(Boolean).join(' · ');
+      const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + calDates(e) + '&ctz=Asia/Jakarta' + (e.place ? '&location=' + encodeURIComponent(e.place) : '') + '&details=' + encodeURIComponent((e.note || '') + (ru ? '\n' + ru : ''));
+      h += `<article class="t ev${done ? ' done' : ''}"${delay()}><div class="dt"><b>${e._d.getDate()}</b><span>${M[e._d.getMonth()]} ${e._d.getFullYear()}</span></div><div class="eb">${done ? '<span class="bd">SELESAI</span>' : (e.badge ? `<span class="bd">${esc(e.badge)}</span>` : '')}<div class="tt">${esc(e.title)}</div>${meta ? `<div class="nn">${meta}</div>` : ''}${e.note ? `<div class="nn">${esc(e.note)}</div>` : ''}
+        ${done ? '' : `<div class="eact">${ru ? `<a class="eb1" href="${esc(ru)}" target="_blank" rel="noopener"${ev({ label: 'event-' + e.title })}>${esc(e.cta || 'Daftar')} ${icon('arrow', 14)}</a>` : ''}${mu ? `<a href="${esc(mu)}" target="_blank" rel="noopener">${icon('pin', 14)} Lokasi</a>` : ''}<a href="${esc(gcal)}" target="_blank" rel="noopener">${icon('cal', 14)} Google Calendar</a><a href="${icsUrl(e)}" download="${esc(slug(e.title))}.ics">${icon('cal', 14)} Kalender HP</a></div>`}</div></article>`;
+    });
+  }
+  // twibbon
+  const tws = (opt.twibbons || []).filter(t => !t.hidden);
+  if (tws.length) {
+    h += `</div><div class="sec"><b>//</b><h2>Twibbon</h2></div><div class="bento shop">`;
+    tws.forEach(t => {
+      h += `<a class="t prod tw" href="${esc((opt.siteUrl || '') + '/twibbon/?id=' + encodeURIComponent(t.id))}"${delay()}><span class="img chk"><img src="${esc(t.frame)}" alt="" loading="lazy"></span><span class="body"><span class="tt">${esc(t.title || 'Twibbon')}</span><span class="shop">Pasang fotomu<span>${t.uses || 0}× dipakai</span></span></span></a>`;
+    });
+  }
   // rekomendasi
   const rec = by('rekomendasi');
   if (rec.length) {
@@ -132,7 +172,7 @@ export function renderProfile(p, opt) {
       h += `<a class="t w${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
     });
   }
-  if (!links.length && !cu) h += `<div class="t w" style="min-height:0;align-items:center;justify-content:center;color:var(--mut)">${opt.preview ? 'Tambahkan tautan pertama Anda di panel kiri.' : 'Belum ada tautan.'}</div>`;
+  if (!links.length && !cu && !evs.length && !tws.length) h += `<div class="t w" style="min-height:0;align-items:center;justify-content:center;color:var(--mut)">${opt.preview ? 'Tambahkan tautan pertama Anda di panel kiri.' : 'Belum ada tautan.'}</div>`;
 
   return `<div class="page"><div class="bar"><a class="brand" href="${esc(opt.siteUrl || '/')}"><span class="sq">t</span><span>tautanku<i>.</i></span></a><div class="act"><button class="ib" data-act="theme" aria-label="Ganti tema">${icon('moon')}</button><button class="ib" data-act="share" aria-label="Bagikan">${icon('share')}</button></div></div>
   <main><div class="bento top">${h}</div></main>

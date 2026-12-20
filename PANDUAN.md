@@ -12,6 +12,7 @@ halaman publik `tautanku.my.id/username`, dan panel admin.
 | `dashboard/` | Pengguna mengatur profil, avatar, tema, tautan, rekomendasi |
 | `admin/` | Panel admin: statistik, cari, tangguhkan, aktifkan, hapus halaman |
 | `404.html` | Menampilkan halaman publik `/username` (trik GitHub Pages) |
+| `twibbon/` | Halaman twibbon publik: pengunjung memasang foto ke bingkai & mengunduh |
 | `ketentuan/` | Ketentuan layanan & kebijakan privasi |
 | `assets/config.js` | **Tempat menempel konfigurasi Firebase** |
 | `firestore.rules` | Aturan keamanan database (ditempel ke Firebase) |
@@ -102,8 +103,11 @@ Di **mode demo**, kata sandi admin dibuat langsung di halaman `/admin/` saat per
 - **Pengguna** mengatur sendiri isi dan tampilannya di dashboard: nama, bio, stiker, teks berjalan,
   avatar (inisial/ikon/gambar), tema terang/gelap, warna aksen, font (Modern/Klasik/Bulat/Terminal),
   latar (Bertekstur/Polos/Titik/Kotak/Cahaya), sudut kartu (Bulat/Halus/Tegas), tombol utama,
-  sosial media, serta tautan dengan ukuran dan warna kartu masing-masing.
-- **Admin** mengelola platform: tab **Pengguna** (statistik, cari, tangguhkan, aktifkan, hapus) dan
+  sosial media, tautan dengan ukuran dan warna kartu masing-masing, **agenda acara** (tombol daftar,
+  lokasi, simpan ke Google Calendar / kalender HP), dan **twibbon** (maks. 10 per pengguna; bingkai PNG
+  transparan disimpan di Firestore maks. ~900 KB setelah dikompres otomatis; foto pengunjung diproses di
+  perangkat mereka dan tidak diunggah).
+- **Admin** mengelola platform: tab **Pengguna** (statistik, cari, tangguhkan, aktifkan, hapus), tab **Twibbon** (sembunyikan/hapus), dan
   tab **Pengaturan platform** (buka/tutup pendaftaran, pengumuman untuk semua pengguna, info teknis).
   Penutupan pendaftaran juga dijaga oleh `firestore.rules`, bukan hanya oleh tampilan.
 

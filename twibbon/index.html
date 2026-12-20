@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Twibbon · tautanku</title>
+<meta name="description" content="Pasang fotomu di bingkai twibbon ini, lalu unduh dan bagikan.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.tw{display:grid;gap:24px;padding:10px 0 60px;align-items:start}
+.stage{position:relative;border-radius:26px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .ph{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.stage .ph span{background:rgba(20,22,28,.78);color:#fff;font:600 13.5px var(--head);padding:9px 14px;border-radius:99px}
+.side h1{font:700 clamp(28px,5vw,42px)/1 var(--head);letter-spacing:-.035em}
+.by{display:inline-flex;align-items:center;gap:8px;margin:10px 0 18px;font:600 13px var(--mono);color:var(--mut)}
+.by a{color:var(--blue)}
+.steps{display:grid;gap:12px}
+.st{padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.st h3{font:700 15px var(--head);display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.st h3 b{width:26px;height:26px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 13px var(--head)}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:16px;border:2px dashed var(--line);background:var(--card2);font:600 15px var(--head);cursor:pointer}
+.pick:hover{border-color:var(--acc)}
+.ctr{display:flex;align-items:center;gap:10px;margin-top:4px}
+.ctr input[type=range]{flex:1;accent-color:var(--acc)}
+.ctr button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:16px}
+.cap{white-space:pre-wrap;font-size:14px;color:var(--mut);background:var(--card2);border-radius:14px;padding:12px;max-height:180px;overflow:auto;margin-bottom:10px}
+.priv{font-size:12.5px;color:var(--dim);margin-top:14px;display:flex;gap:8px}
+.made{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--navy);color:#F4F1EA}
+.made b{font:700 15px var(--head)}.made span{font-size:13px;opacity:.75}
+.gone{max-width:480px;margin:12vh auto;text-align:center}
+.gone h1{font:700 30px var(--head);margin-bottom:8px}.gone p{color:var(--mut);margin-bottom:20px}
+@media (min-width:900px){.tw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px}.stage{position:sticky;top:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a class="brand" href="/"><span class="sq">t</span><span>tautanku<i>.</i></span></a><a class="btn sm" href="/masuk/?daftar=1">Buat twibbon sendiri</a></nav>
+  <main id="app"><div class="spin"></div></main>
+</div>
+<script src="/assets/config.js"></script>
+<script type="module">
+import { getTK, esc, toast, demoBanner } from '/assets/core.js';
+const $ = id => document.getElementById(id), app = $('app');
+const tk = await getTK(); demoBanner(tk);
+const id = new URLSearchParams(location.search).get('id') || '';
+const T = id ? await tk.getTwibbon(id) : null;
+if (!T || T.hidden) {
+  app.innerHTML = `<div class="gone"><h1>Twibbon tidak ditemukan</h1><p>Tautannya mungkin salah, atau twibbon sudah dihapus pemiliknya.</p><a class="btn a" href="/">Ke beranda</a></div>`;
+} else {
+  document.title = (T.title || 'Twibbon') + ' · tautanku';
+  const W = T.w || 1080, H = T.h || 1080;
+  app.innerHTML = `<div class="tw">
+    <div class="stage" id="stage"><canvas id="cv" width="${W}" height="${H}" aria-label="Pratinjau twibbon"></canvas><div class="ph" id="ph"><span>Pilih foto untuk mulai</span></div></div>
+    <div class="side">
+      <h1>${esc(T.title || 'Twibbon')}</h1>
+      <div class="by">oleh <a href="/${esc(T.username)}">@${esc(T.username)}</a> · ${T.uses || 0}× dipakai</div>
+      <div class="steps">
+        <div class="st"><h3><b>1</b>Pilih foto</h3><label class="pick"><input type="file" id="file" accept="image/*" hidden>📷 Pilih dari galeri / kamera</label></div>
+        <div class="st"><h3><b>2</b>Atur posisi</h3><p class="muted" style="font-size:13.5px;margin-bottom:10px">Geser foto langsung di bingkai. Perbesar dengan slider${'ontouchstart' in window ? ' atau cubit dua jari' : ' atau roda mouse'}.</p>
+          <div class="ctr"><button type="button" id="zo" aria-label="Perkecil">−</button><input type="range" id="zoom" min="10" max="400" value="100" aria-label="Perbesar"><button type="button" id="zi" aria-label="Perbesar">+</button><button type="button" id="rot" aria-label="Putar 90 derajat">⟳</button></div></div>
+        <div class="st"><h3><b>3</b>Unduh & bagikan</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn a" id="dl" disabled>⬇ Unduh gambar</button><button class="btn" id="sh" disabled>↗ Bagikan</button></div>
+          ${T.caption ? `<div class="sub" style="font:600 12.5px var(--head);color:var(--mut);margin:14px 0 6px">Caption</div><div class="cap" id="cap">${esc(T.caption)}</div><button class="btn sm" id="cc">Salin caption</button>` : ''}
+        </div>
+      </div>
+      <p class="priv">🔒 <span>Fotomu diproses langsung di perangkatmu dan tidak diunggah ke server.</span></p>
+      <div class="made"><div><b>Punya acara atau kampanye?</b><br><span>Buat twibbon & halaman tautanmu sendiri, gratis.</span></div><a class="btn a sm" href="/masuk/?daftar=1">Coba tautanku →</a></div>
+    </div></div>`;
+
+  const cv = $('cv'), cx = cv.getContext('2d'), frame = new Image();
+  let photo = null, sc = 1, base = 1, ox = 0, oy = 0, rot = 0, used = false;
+  frame.onload = draw; frame.src = T.frame;
+  function draw() {
+    cx.clearRect(0, 0, W, H); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H);
+    if (photo) {
+      cx.save(); cx.translate(W / 2 + ox, H / 2 + oy); cx.rotate(rot * Math.PI / 180);
+      const s = base * sc; cx.drawImage(photo, -photo.width * s / 2, -photo.height * s / 2, photo.width * s, photo.height * s); cx.restore();
+    }
+    if (frame.complete && frame.naturalWidth) cx.drawImage(frame, 0, 0, W, H);
+  }
+  function fit() { const pw = rot % 180 ? photo.height : photo.width, ph = rot % 180 ? photo.width : photo.height; base = Math.max(W / pw, H / ph); }
+  $('file').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('Pilih file gambar.', 'bad'); return; }
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { photo = im; rot = 0; sc = 1; ox = oy = 0; fit(); $('zoom').value = 100; $('ph').style.display = 'none'; $('dl').disabled = false; $('sh').disabled = false; draw(); };
+    im.onerror = () => toast('Foto tidak bisa dibaca. Coba format JPG/PNG.', 'bad');
+    im.src = url;
+  };
+  const setZoom = v => { sc = Math.max(.1, Math.min(4, v)); $('zoom').value = Math.round(sc * 100); draw(); };
+  $('zoom').oninput = e => setZoom(e.target.value / 100);
+  $('zi').onclick = () => setZoom(sc + .1); $('zo').onclick = () => setZoom(sc - .1);
+  $('rot').onclick = () => { if (!photo) return; rot = (rot + 90) % 360; fit(); draw(); };
+  // geser & cubit
+  const pts = new Map(); let last = null, pinch0 = 0, sc0 = 1;
+  const ratio = () => W / cv.getBoundingClientRect().width;
+  cv.addEventListener('pointerdown', e => { if (!photo) { $('file').click(); return; } cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); sc0 = sc; } last = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; setZoom(sc0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0); return; }
+    const r = ratio(); ox += (e.clientX - last[0]) * r; oy += (e.clientY - last[1]) * r; last = [e.clientX, e.clientY]; draw();
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size === 1) last = [...pts.values()][0]; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { if (!photo) return; e.preventDefault(); setZoom(sc * (e.deltaY < 0 ? 1.06 : 1 / 1.06)); }, { passive: false });
+  // unduh & bagikan
+  const fname = (T.title || 'twibbon').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'twibbon';
+  const blob = () => new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+  const mark = () => { if (!used) { used = true; tk.useTwibbon(T.id); } };
+  $('dl').onclick = async () => { draw(); const b = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); mark(); toast('Gambar diunduh'); };
+  $('sh').onclick = async () => {
+    draw(); const b = await blob(); const file = new File([b], fname + '.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: T.caption || '', title: T.title || 'Twibbon' }); mark(); } catch (e) {} }
+    else { navigator.clipboard && navigator.clipboard.writeText(location.href); toast('Browser ini belum mendukung berbagi gambar. Tautan twibbon disalin; unduh gambarnya dulu.'); }
+  };
+  const cc = $('cc'); if (cc) cc.onclick = () => navigator.clipboard.writeText(T.caption).then(() => toast('Caption disalin'), () => toast('Gagal menyalin', 'bad'));
+}
+</script>
+</body>
+</html>

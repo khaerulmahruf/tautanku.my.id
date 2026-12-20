@@ -106,7 +106,8 @@ import { icon, avatarHTML, AVATAR_ICONS } from '/assets/profile.js';
 const $ = id => document.getElementById(id);
 const tk = await getTK(); demoBanner(tk);
 const SITE = location.origin;
-let me, uname, P, saved = '', ptimer, OPEN = new WeakSet(), SITECFG = {};
+let me, uname, P, saved = '', ptimer, OPEN = new WeakSet(), SITECFG = {}, TWS = [];
+const MAX_EVENTS = 30, MAX_TW = 10;
 
 const ACC = ['#FF8A2B', '#3B6BFF', '#1E9E5A', '#E0457B', '#8B5CF6', '#14161C', '#F2C230', '#0EA5A4'];
 const BGS = ['#1B2440', '#FF8A2B', '#3B6BFF', '#14161C', '#D7F36B', '#CFE0FF', '#FFD9BD', '#FFFDF8'];
@@ -123,19 +124,19 @@ tk.onAuth(async u => {
   uname = acc.username;
   P = await tk.getProfile(uname, u.uid);
   if (!P) { $('layout').innerHTML = '<div class="card sec">Halaman tidak ditemukan. Hubungi admin.</div>'; return; }
-  P = JSON.parse(JSON.stringify(P)); P.links = P.links || []; P.socials = P.socials || {}; P.cta = P.cta || {}; P.avatar = P.avatar || {}; P.style = Object.assign({ font: 'grotesk', bg: 'grain', radius: 'round' }, P.style || {});
+  P = JSON.parse(JSON.stringify(P)); P.links = P.links || []; P.socials = P.socials || {}; P.cta = P.cta || {}; P.avatar = P.avatar || {}; P.events = P.events || []; P.style = Object.assign({ font: 'grotesk', bg: 'grain', radius: 'round' }, P.style || {});
   saved = JSON.stringify(P);
   $('who').textContent = u.email || u.name; $('menuBtn').textContent = (P.title || uname).slice(0, 1).toUpperCase();
   const url = SITE + '/' + uname; $('myUrl').innerHTML = esc(url.replace(/^https?:\/\//, '')).replace('/' + esc(uname), '/<b>' + esc(uname) + '</b>'); $('myUrl').href = url; $('viewLink').href = url;
   if (await tk.isAdmin(u.uid)) $('adminLink').style.display = '';
-  SITECFG = await tk.getSite();
+  SITECFG = await tk.getSite(); TWS = await tk.listTwibbons(uname);
   build();
 });
 
 /* ---------- state helpers ---------- */
 function dirty() { const d = JSON.stringify(P) !== saved; $('save').disabled = !d; const s = $('state'); s.textContent = d ? '● Belum disimpan' : '✓ Tersimpan'; s.className = 'state' + (d ? ' dirty' : ''); }
 function changed() { dirty(); clearTimeout(ptimer); ptimer = setTimeout(sendPreview, 120); refreshAv(); }
-function sendPreview() { const f = $('pvFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'tk-preview', profile: P }, location.origin); }
+function sendPreview() { const f = $('pvFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'tk-preview', profile: P, twibbons: TWS }, location.origin); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tk-preview-ready') sendPreview(); });
 const get = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
 const set = (o, path, v) => { const ks = path.split('.'); let a = o; ks.slice(0, -1).forEach(k => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
@@ -184,13 +185,30 @@ function build() {
       <div class="adds"><button class="btn sm p" data-add="utama">+ Tautan</button><button class="btn sm" data-add="rekomendasi">+ Produk rekomendasi</button><button class="btn sm" data-add="info">+ Info / pengumuman</button></div>
       <div id="links"></div>
     </section>
-    <section class="card sec danger"><h2><b>07</b>Akun</h2>
+    <section class="card sec"><h2><b>07</b>Agenda / event <small id="ecount"></small></h2>
+      <p class="muted" style="font-size:13.5px;margin:-6px 0 14px">Acara yang akan datang tampil di halamanmu, lengkap dengan tombol daftar dan simpan ke kalender. Acara yang sudah lewat otomatis ditandai selesai.</p>
+      <div class="adds"><button class="btn sm p" data-addev>+ Tambah acara</button></div>
+      <div id="events"></div>
+    </section>
+    <section class="card sec"><h2><b>08</b>Twibbon <small id="tcount"></small></h2>
+      <p class="muted" style="font-size:13.5px;margin:-6px 0 14px">Unggah bingkai PNG dengan bagian tengah transparan. Pengunjung bisa memasang fotonya, lalu mengunduh hasilnya. Twibbon tersimpan langsung (tidak perlu klik Simpan).</p>
+      <div id="twlist"></div>
+      <details class="item" id="twNew" style="padding:0"><summary class="ih" style="list-style:none"><span class="t"><b>+ Buat twibbon baru</b><span>PNG transparan, persegi 1:1 atau potret 4:5</span></span></summary>
+        <div style="padding:14px">
+          <label class="f"><span>Judul</span><input class="in" id="twTitle" maxlength="80" placeholder="Contoh: Dukung Bekasi 10K 2027"></label>
+          <label class="f"><span>Caption untuk dibagikan (opsional)</span><textarea class="in" id="twCap" maxlength="1000" rows="3" placeholder="Saya siap lari di #Bekasi10K…"></textarea></label>
+          <label class="f"><span>File bingkai (PNG transparan)</span><input class="in" id="twFile" type="file" accept="image/png,image/webp"></label>
+          <div id="twPrev" style="display:none;margin:4px 0 14px"></div>
+          <button class="btn a" id="twCreate" type="button">Terbitkan twibbon</button><div class="msg" id="twMsg"></div>
+        </div></details>
+    </section>
+    <section class="card sec danger"><h2><b>09</b>Akun</h2>
       <p class="muted" style="font-size:14px">Username: <b class="mono" style="color:var(--ink)">${esc(uname)}</b> (tidak bisa diganti)<br>Email: ${esc(me.email || '-')}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn sm" id="logout2">Keluar</button><button class="btn sm d" id="del">Hapus akun & halaman</button></div>
     </section>
   </div>
   <aside class="pv"><div class="pvbar"><span class="tag">pratinjau langsung</span></div><div class="phone"><iframe id="pvFrame" src="/404.html?preview=1" title="Pratinjau halaman"></iframe></div></aside>`;
-  avOpts(); renderLinks(); refreshAv(); dirty();
+  avOpts(); renderLinks(); renderEvents(); renderTw(); refreshAv(); dirty();
 }
 
 function avOpts() {
@@ -235,6 +253,44 @@ function renderLinks() {
   box.innerHTML = h;
   box.querySelectorAll('[data-warn]').forEach(w => { const i = +w.closest('.item').dataset.i; checkUrl(i, w); });
 }
+function renderEvents() {
+  const box = $('events'), E = P.events; $('ecount').textContent = E.length + ' / ' + MAX_EVENTS;
+  if (!E.length) { box.innerHTML = '<p class="empty">Belum ada acara.</p>'; return; }
+  box.innerHTML = E.map((x, i) => `<div class="item${x.hidden ? ' off' : ''}${OPEN.has(x) ? ' open' : ''}" data-e="${i}">
+    <div class="ih" data-etog><span class="t"><b>${esc(x.title || '(tanpa judul)')}</b><span>${esc([x.date, x.time, x.place].filter(Boolean).join(' · ') || 'belum ada tanggal')}</span></span>
+    <span class="ctl"><button type="button" data-emv="-1" ${i ? '' : 'disabled'} aria-label="Naik">${svg('up')}</button><button type="button" data-emv="1" ${i < E.length - 1 ? '' : 'disabled'} aria-label="Turun">${svg('down')}</button><button type="button" data-ehide aria-label="Sembunyikan">${svg(x.hidden ? 'eyeoff' : 'eye')}</button><button type="button" data-edel aria-label="Hapus">${svg('trash')}</button></span></div>
+    <div class="ib">
+      <label class="f"><span>Nama acara</span><input class="in" data-ev="title" value="${esc(x.title || '')}" maxlength="80"></label>
+      <div class="row2"><label class="f"><span>Tanggal</span><input class="in" type="date" data-ev="date" value="${esc(x.date || '')}"></label><label class="f"><span>Label (opsional)</span><input class="in" data-ev="badge" value="${esc(x.badge || '')}" maxlength="14" placeholder="GRATIS / KUOTA TERBATAS"></label></div>
+      <div class="row2"><label class="f"><span>Jam mulai (WIB, opsional)</span><input class="in" type="time" data-ev="time" value="${esc(x.time || '')}"></label><label class="f"><span>Jam selesai (opsional)</span><input class="in" type="time" data-ev="end" value="${esc(x.end || '')}"></label></div>
+      <div class="row2"><label class="f"><span>Tempat</span><input class="in" data-ev="place" value="${esc(x.place || '')}" maxlength="120" placeholder="Lapangan Hankam Kalimanggis"></label><label class="f"><span>Link lokasi (Google Maps, opsional)</span><input class="in" data-ev="map" value="${esc(x.map || '')}" maxlength="500" placeholder="https://maps.app.goo.gl/…"></label></div>
+      <div class="row2"><label class="f"><span>Link pendaftaran/info (opsional)</span><input class="in" data-ev="url" value="${esc(x.url || '')}" maxlength="800" placeholder="https://…"></label><label class="f"><span>Teks tombol</span><input class="in" data-ev="cta" value="${esc(x.cta || '')}" maxlength="24" placeholder="Daftar"></label></div>
+      <label class="f"><span>Keterangan singkat (opsional)</span><textarea class="in" data-ev="note" maxlength="300" rows="2">${esc(x.note || '')}</textarea></label>
+    </div></div>`).join('');
+}
+function renderTw() {
+  const box = $('twlist'); $('tcount').textContent = TWS.length + ' / ' + MAX_TW;
+  box.innerHTML = TWS.length ? TWS.map(t => `<div class="item${t.hidden ? ' off' : ''}" data-tw="${esc(t.id)}"><div class="ih" style="cursor:default">
+    <span style="width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none;background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/12px 12px"><img src="${esc(t.frame)}" alt="" style="width:100%;height:100%;object-fit:contain"></span>
+    <span class="t"><b>${esc(t.title || 'Twibbon')}</b><span>${t.uses || 0}× dipakai${t.hidden ? ' · disembunyikan' : ''}</span></span>
+    <span class="ctl"><button type="button" data-twa="open" aria-label="Buka">↗</button><button type="button" data-twa="copy" aria-label="Salin tautan">⧉</button><button type="button" data-twa="hide" aria-label="Sembunyikan">${svg(t.hidden ? 'eyeoff' : 'eye')}</button><button type="button" data-twa="del" aria-label="Hapus">${svg('trash')}</button></span></div></div>`).join('') : '<p class="empty">Belum ada twibbon.</p>';
+}
+let twData = null;
+async function processFrame(file) {
+  const url = URL.createObjectURL(file); const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  let w = im.naturalWidth, h = im.naturalHeight; const r = w / h;
+  if (r < 0.7 || r > 1.25) throw new Error('Gunakan bingkai persegi (1:1) atau potret (4:5).');
+  const max = 1080; if (w > h) { w = max; h = Math.round(max / r); } else { h = Math.round(max * (r < 0.95 ? 1.25 : 1)); w = Math.round(h * r); }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+  const a = x.getImageData(0, 0, w, h).data; let tr = 0; for (let i = 3; i < a.length; i += 16) if (a[i] < 20) tr++;
+  const ratioT = tr / (a.length / 16); if (ratioT < 0.05) throw new Error('Bingkai belum punya area transparan. Gunakan PNG dengan bagian tengah transparan.');
+  let q = .9, out = c.toDataURL('image/webp', q);
+  if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+  while (out.length > 900000 && q > .4) { q -= .1; out = c.toDataURL('image/webp', q); }
+  let scale = 1; while (out.length > 900000 && scale > .5) { scale -= .1; const c2 = document.createElement('canvas'); c2.width = Math.round(w * scale); c2.height = Math.round(h * scale); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); out = c2.toDataURL('image/webp', .8); if (!out.startsWith('data:image/webp')) out = c2.toDataURL('image/png'); w = c2.width; h = c2.height; }
+  if (out.length > 900000) throw new Error('File bingkai terlalu besar. Coba kompres atau perkecil ukurannya.');
+  return { frame: out, w, h };
+}
 function svg(n) {
   const p = { up: '<path d="m6 15 6-6 6 6"/>', down: '<path d="m6 9 6 6 6-6"/>', eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>' }[n];
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
@@ -246,10 +302,12 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.p) { set(P, t.dataset.p, t.value); changed(); }
   else if (t.dataset.color) { set(P, t.dataset.color, t.value); t.closest('.sw').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === t.value)); changed(); }
+  else if (t.dataset.ev) { const it = t.closest('.item'), i = +it.dataset.e; P.events[i][t.dataset.ev] = t.value; if (['title', 'date', 'time', 'place'].includes(t.dataset.ev)) { const x = P.events[i]; it.querySelector('.ih b').textContent = x.title || '(tanpa judul)'; it.querySelector('.ih .t span').textContent = [x.date, x.time, x.place].filter(Boolean).join(' · ') || 'belum ada tanggal'; } changed(); }
   else if (t.dataset.l) { const it = t.closest('.item'), i = +it.dataset.i; P.links[i][t.dataset.l] = t.value; if (t.dataset.l === 'label' || t.dataset.l === 'url') { it.querySelector('.ih b').textContent = P.links[i].label || '(tanpa judul)'; it.querySelector('.ih .t span').textContent = P.links[i].url || 'belum ada alamat'; checkUrl(i, it.querySelector('[data-warn]')); } changed(); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'twFile' && t.files[0]) { const m = $('twMsg'); m.textContent = 'Memproses…'; m.className = 'msg'; processFrame(t.files[0]).then(d => { twData = d; m.textContent = ''; const pv = $('twPrev'); pv.style.display = ''; pv.innerHTML = `<div style="width:160px;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/14px 14px"><img src="${d.frame}" style="width:100%;display:block"></div><small class="muted">${d.w}×${d.h}px · ${Math.round(d.frame.length / 1024)} KB</small>`; }, x => { twData = null; m.className = 'msg bad'; m.textContent = x.message || 'File tidak bisa dibaca.'; }); return; }
   if (t.dataset.c) { P[t.dataset.c] = t.checked; changed(); }
   if (t.dataset.lc) { P.links[+t.closest('.item').dataset.i][t.dataset.lc] = t.checked; changed(); }
   if (t.dataset.l && t.tagName === 'SELECT') { P.links[+t.closest('.item').dataset.i][t.dataset.l] = t.value; changed(); }
@@ -268,7 +326,33 @@ document.addEventListener('click', e => {
     P.links.push(nx); OPEN.add(nx);
     renderLinks(); changed(); const el = document.querySelector(`.item[data-i="${P.links.length - 1}"] [data-l=label]`); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return;
   }
-  const item = t.closest('.item');
+  if (t.hasAttribute('data-addev')) { if (P.events.length >= MAX_EVENTS) { toast('Maksimal ' + MAX_EVENTS + ' acara.', 'bad'); return; } OPEN = new WeakSet(); const ne = { title: '', date: '', time: '', end: '', place: '', map: '', url: '', cta: '', note: '', badge: '', hidden: false }; P.events.push(ne); OPEN.add(ne); renderEvents(); changed(); const el = document.querySelector(`.item[data-e="${P.events.length - 1}"] [data-ev=title]`); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
+  const eItem = t.closest('[data-e]');
+  if (eItem) { const i = +eItem.dataset.e, x = P.events[i];
+    if (t.dataset.emv) { const j = i + (+t.dataset.emv); if (j < 0 || j >= P.events.length) return; [P.events[i], P.events[j]] = [P.events[j], P.events[i]]; renderEvents(); changed(); return; }
+    if (t.hasAttribute('data-ehide')) { x.hidden = !x.hidden; renderEvents(); changed(); return; }
+    if (t.hasAttribute('data-edel')) { if (confirm('Hapus acara "' + (x.title || 'tanpa judul') + '"?')) { P.events.splice(i, 1); renderEvents(); changed(); } return; }
+    if (t.hasAttribute('data-etog')) { if (OPEN.has(x)) OPEN.delete(x); else OPEN.add(x); eItem.classList.toggle('open', OPEN.has(x)); return; }
+  }
+  const twI = t.closest('[data-tw]');
+  if (twI && t.dataset.twa) { const tw = TWS.find(z => z.id === twI.dataset.tw), link = SITE + '/twibbon/?id=' + tw.id;
+    if (t.dataset.twa === 'open') { window.open(link, '_blank', 'noopener'); return; }
+    if (t.dataset.twa === 'copy') { navigator.clipboard.writeText(link).then(() => toast('Tautan twibbon disalin')); return; }
+    if (t.dataset.twa === 'hide') { tk.updateTwibbon(tw.id, { hidden: !tw.hidden }).then(async () => { TWS = await tk.listTwibbons(uname); renderTw(); sendPreview(); }, x => toast(x.message, 'bad')); return; }
+    if (t.dataset.twa === 'del') { if (!confirm('Hapus twibbon "' + (tw.title || '') + '"? Tautannya tidak bisa dipakai lagi.')) return; tk.deleteTwibbon(tw.id).then(async () => { TWS = await tk.listTwibbons(uname); renderTw(); sendPreview(); toast('Twibbon dihapus'); }, x => toast(x.message, 'bad')); return; }
+  }
+  if (t.id === 'twCreate') {
+    const m = $('twMsg'); m.className = 'msg bad';
+    if (TWS.length >= MAX_TW) { m.textContent = 'Maksimal ' + MAX_TW + ' twibbon.'; return; }
+    if (!$('twTitle').value.trim()) { m.textContent = 'Isi judul dulu.'; return; }
+    if (!twData) { m.textContent = 'Pilih file bingkai dulu.'; return; }
+    t.disabled = true; t.textContent = 'Menerbitkan…';
+    tk.createTwibbon(me.uid, uname, Object.assign({ title: $('twTitle').value.trim(), caption: $('twCap').value.trim(), hidden: false }, twData)).then(async () => {
+      TWS = await tk.listTwibbons(uname); renderTw(); sendPreview(); twData = null; $('twTitle').value = ''; $('twCap').value = ''; $('twFile').value = ''; $('twPrev').style.display = 'none'; $('twNew').open = false; m.textContent = ''; toast('Twibbon terbit!');
+    }, x => { m.textContent = x.message || 'Gagal'; }).finally(() => { t.disabled = false; t.textContent = 'Terbitkan twibbon'; });
+    return;
+  }
+  const item = t.closest('.item[data-i]');
   if (item) {
     const i = +item.dataset.i, x = P.links[i];
     if (t.dataset.mv) { const g = x.group || 'utama'; const same = P.links.map((y, j) => j).filter(j => (P.links[j].group || 'utama') === g); const pos = same.indexOf(i), to = same[pos + (+t.dataset.mv)]; if (to == null) return; [P.links[i], P.links[to]] = [P.links[to], P.links[i]]; renderLinks(); changed(); return; }
