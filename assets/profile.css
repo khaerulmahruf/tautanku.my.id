@@ -237,3 +237,83 @@ html[data-radius=sharp] .ev .dt,html[data-radius=sharp] .eact a{border-radius:3p
 .prod .pr{display:block;font:700 15px var(--head);color:var(--ink);margin-top:4px}
 .prod .pr s{font-weight:500;font-size:12px;color:var(--dim);margin-left:4px}
 .nores{grid-column:1/-1;text-align:center;color:var(--mut);padding:24px 0}
+
+/* ================= latar gambar ================= */
+html[data-bg=image] body::before{inset:-30px;opacity:1;background:linear-gradient(rgba(8,10,16,var(--bgdim)),rgba(8,10,16,var(--bgdim))),var(--bgimg) center/cover no-repeat;filter:blur(var(--bgblur))}
+html[data-bg=image] .sec h2,html[data-bg=image] .foot,html[data-bg=image] .foot a,html[data-bg=image] .bar .brand,html[data-bg=image] .disc{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+html[data-bg=image] .sec::after{background:rgba(255,255,255,.3)}
+html[data-bg=image] .disc{color:rgba(255,255,255,.88)}
+
+/* ================= gaya: Simpel (satu kolom, tombol rapi) ================= */
+html[data-layout=simple] .page,html[data-layout=rows] .page{max-width:620px}
+html[data-layout=simple] .bento:not(.shop),html[data-layout=rows] .bento:not(.shop){grid-template-columns:1fr!important}
+html[data-layout=simple] .bento.shop,html[data-layout=rows] .bento.shop{grid-template-columns:repeat(2,1fr)!important}
+html[data-layout=simple] .bento>.t,html[data-layout=rows] .bento>.t{grid-column:1/-1!important;grid-row:auto!important}
+html[data-layout=simple] .bento.shop>.t,html[data-layout=rows] .bento.shop>.t{grid-column:auto!important}
+html[data-layout=simple] .t.qr,html[data-layout=rows] .t.qr{display:none!important}
+html[data-layout=simple] .t.me{text-align:center;padding:28px 20px}
+html[data-layout=simple] .me .row{flex-direction:column;gap:12px}
+html[data-layout=simple] .me .bio{margin-left:auto;margin-right:auto}
+html[data-layout=simple] .me .soc{justify-content:center}
+html[data-layout=simple] .me h1{font-size:clamp(26px,7vw,36px)}
+html[data-layout=simple] .t.lk{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ic tt go" "ic nn go";column-gap:14px;align-items:center;min-height:0;padding:12px 14px;border-radius:calc(var(--r) * .75)}
+html[data-layout=simple] .t.lk .ic{grid-area:ic;margin:0}
+html[data-layout=simple] .t.lk .tt{grid-area:tt;margin:0;font-size:16px!important;line-height:1.2}
+html[data-layout=simple] .t.lk .nn{grid-area:nn;margin:2px 0 0;-webkit-line-clamp:1}
+html[data-layout=simple] .t.lk .go{grid-area:go;position:static;display:grid!important}
+html[data-layout=simple] .t.lk .bd{position:absolute;left:auto;right:54px;top:50%;transform:translateY(-50%) rotate(-3deg)}
+html[data-layout=simple] .t.lk.has-bd .ic{margin:0}
+html[data-layout=simple] .t.lk:not(.hl):not(.c1):not(.c2):not(.c3):not(.ca):not(.cn){background:var(--card)}
+html[data-layout=simple] a.t:hover{transform:translateY(-2px)}
+
+/* ================= gaya: Baris judul (daftar teks saja) ================= */
+html[data-layout=rows] .t.me{background:transparent;color:var(--ink);box-shadow:none;border:0;text-align:center;padding:18px 8px 6px}
+html[data-layout=rows] .me .glow,html[data-layout=rows] .me .stk{display:none}
+html[data-layout=rows] .me .row{flex-direction:column;gap:10px}
+html[data-layout=rows] .me .hdl{color:var(--mut)}
+html[data-layout=rows] .me .bio{color:var(--mut);margin-left:auto;margin-right:auto}
+html[data-layout=rows] .me .soc{justify-content:center}
+html[data-layout=rows] .me .soc a{background:var(--card);border:1px solid var(--line)}
+html[data-layout=rows] .me h1{font-size:clamp(26px,7vw,34px)}
+html[data-layout=rows] .bento:not(.shop){gap:0}
+html[data-layout=rows] .t.lk{background:transparent!important;color:var(--ink)!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;min-height:0;padding:18px 44px 18px 4px;animation:none}
+html[data-layout=rows] .t.lk .ic{display:none}
+html[data-layout=rows] .t.lk .tt{margin:0;font-size:clamp(18px,5vw,22px)!important;font-weight:600;letter-spacing:-.02em}
+html[data-layout=rows] .t.lk .nn{color:var(--mut)!important;-webkit-line-clamp:1}
+html[data-layout=rows] .t.lk .go{display:grid!important;top:50%;right:4px;transform:translateY(-50%);border:0;color:var(--ink)!important}
+html[data-layout=rows] a.t.lk:hover{transform:none;padding-left:12px}
+html[data-layout=rows] a.t.lk:hover .go{transform:translateY(-50%) rotate(-45deg)}
+html[data-layout=rows] .t.lk .bd{position:static;display:inline-block;margin-bottom:6px;align-self:flex-start;transform:none}
+html[data-layout=rows] .t.cta{margin:8px 0 10px;border-radius:calc(var(--r) * .6)}
+html[data-layout=rows] .mq{border-radius:0;margin:6px 0}
+
+/* ================= gaya: Industrial ================= */
+html[data-layout=industrial]{--r:2px;--head:'JetBrains Mono',ui-monospace,monospace}
+html[data-layout=industrial] body::before{inset:0;opacity:.55;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+html[data-layout=industrial][data-bg=image] body::before{opacity:1;background:linear-gradient(rgba(8,10,16,var(--bgdim)),rgba(8,10,16,var(--bgdim))),var(--bgimg) center/cover no-repeat}
+html[data-layout=industrial] .t{border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);animation:none}
+html[data-layout=industrial] a.t:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+html[data-layout=industrial] .t .tt,html[data-layout=industrial] .cta .big,html[data-layout=industrial] .sec h2{text-transform:uppercase;letter-spacing:.02em}
+html[data-layout=industrial] .t .tt{font-weight:700}
+html[data-layout=industrial] .me h1{text-transform:uppercase;letter-spacing:-.02em}
+html[data-layout=industrial] .t.me{border-color:var(--ink)}
+html[data-layout=industrial] .t.me::after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(-45deg,var(--acc) 0 12px,#14161C 12px 24px)}
+html[data-layout=industrial] .t.cta{background:repeating-linear-gradient(-45deg,var(--acc) 0 22px,color-mix(in srgb,var(--acc) 85%,#000) 22px 44px)}
+html[data-layout=industrial] .ava,html[data-layout=industrial] .t .ic,html[data-layout=industrial] .ib,html[data-layout=industrial] .me .soc a,html[data-layout=industrial] .cta .arr,html[data-layout=industrial] .t .go,html[data-layout=industrial] .bd,html[data-layout=industrial] .me .stk{border-radius:0}
+html[data-layout=industrial] .bd,html[data-layout=industrial] .me .stk{transform:none}
+html[data-layout=industrial] .t .ic{border:2px solid currentColor;background:transparent}
+html[data-layout=industrial] .mq{border-radius:0;border:2px solid var(--ink)}
+html[data-layout=industrial] .sec b::before{content:'['}html[data-layout=industrial] .sec b::after{content:']'}
+html[data-layout=industrial] .ptabs,html[data-layout=industrial] .ptabs button,html[data-layout=industrial] .cats button,html[data-layout=industrial] .sbar .sq{border-radius:0}
+html[data-layout=industrial] .ptabs{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+
+/* ================= gaya: Kaca (cocok dengan latar gambar) ================= */
+html[data-layout=glass] .t{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 40px -24px rgba(0,0,0,.5)}
+html[data-layout=glass] .t.me{background:color-mix(in srgb,var(--navy) 62%,transparent)}
+html[data-layout=glass] .t.c1{background:color-mix(in srgb,var(--sky) 62%,transparent)}
+html[data-layout=glass] .t.c2{background:color-mix(in srgb,var(--peach) 62%,transparent)}
+html[data-layout=glass] .t.c3{background:color-mix(in srgb,var(--lime) 62%,transparent)}
+html[data-layout=glass] .t.hl{background:color-mix(in srgb,var(--blue) 70%,transparent)}
+html[data-layout=glass] .t.cta{background:color-mix(in srgb,var(--acc) 82%,transparent)}
+html[data-layout=glass] .ptabs,html[data-layout=glass] .ib,html[data-layout=glass] .cats button,html[data-layout=glass] .sbar .sq{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-layout=glass]:not([data-bg=image]) body::before{inset:0;opacity:1;filter:none;background:radial-gradient(520px 420px at 0% 0%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%),radial-gradient(560px 460px at 100% 25%,color-mix(in srgb,var(--blue) 40%,transparent),transparent 70%),radial-gradient(520px 420px at 30% 100%,color-mix(in srgb,#D7F36B 40%,transparent),transparent 70%)}

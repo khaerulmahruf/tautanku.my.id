@@ -88,7 +88,11 @@ export function applyTheme(p, override) {
   h.setAttribute('data-theme', th);
   const st = p.style || {};
   h.setAttribute('data-font', ['grotesk', 'serif', 'mono', 'rounded'].includes(st.font) ? st.font : 'grotesk');
-  h.setAttribute('data-bg', ['grain', 'plain', 'dots', 'grid', 'glow'].includes(st.bg) ? st.bg : 'grain');
+  const bgi = st.bg === 'image' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(st.bgImage || '') ? st.bgImage : '';
+  h.setAttribute('data-bg', bgi ? 'image' : ['grain', 'plain', 'dots', 'grid', 'glow'].includes(st.bg) ? st.bg : 'grain');
+  if (bgi) { h.style.setProperty('--bgimg', `url("${bgi}")`); h.style.setProperty('--bgdim', String(Math.min(.85, Math.max(0, (+st.bgDim >= 0 ? +st.bgDim : 35) / 100)))); h.style.setProperty('--bgblur', st.bgBlur ? '14px' : '0px'); }
+  else { h.style.removeProperty('--bgimg'); }
+  h.setAttribute('data-layout', ['bento', 'simple', 'rows', 'industrial', 'glass'].includes(st.layout) ? st.layout : 'bento');
   h.setAttribute('data-radius', ['round', 'soft', 'sharp'].includes(st.radius) ? st.radius : 'round');
   const acc = /^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : '#FF8A2B';
   h.style.setProperty('--acc', acc); h.style.setProperty('--on-acc', hexOn(acc));
@@ -130,7 +134,7 @@ export function renderProfile(p, opt) {
       const u = safeUrl(x.url), sz = ({ l: ' l', w: ' w', t: ' tl', f: ' f' })[x.size] || '';
       const col = x.highlight ? ' hl' : x.color ? ' ' + ({ sky: 'c1', peach: 'c2', lime: 'c3', acc: 'ca', navy: 'cn', plain: '' }[x.color] ?? '') : ' ' + colors[i % colors.length];
       const bd = x.badge ? `<span class="bd">${esc(x.badge)}</span>` : '';
-      h += `<a class="t${sz}${col}${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
+      h += `<a class="t lk${sz}${col}${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
     });
   }
   // agenda / event
@@ -181,7 +185,7 @@ export function renderProfile(p, opt) {
     h += `</div><div class="sec"><b>//</b><h2>Info & pengumuman</h2></div><div class="bento info">`;
     info.forEach(x => {
       const u = safeUrl(x.url), bd = x.badge ? `<span class="bd">${esc(x.badge)}</span>` : '';
-      h += `<a class="t w${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
+      h += `<a class="t lk w${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
     });
   }
   if (!links.length && !cu && !evs.length && !tws.length) h += `<div class="t w" style="min-height:0;align-items:center;justify-content:center;color:var(--mut)">${opt.preview ? 'Tambahkan tautan pertama Anda di panel kiri.' : 'Belum ada tautan.'}</div>`;
