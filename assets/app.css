@@ -64,3 +64,14 @@ textarea.in{resize:vertical;min-height:84px}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 @media (max-width:999px){.tk-demo{bottom:80px}}
+
+/* laporkan (dipakai halaman twibbon) */
+.rep-m{position:fixed;inset:0;z-index:60;background:rgba(10,12,18,.55);display:grid;place-items:center;padding:18px}
+.rep-c{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 30px 80px -30px rgba(0,0,0,.7);font-family:var(--body)}
+.rep-c h3{font:700 19px var(--head);margin-bottom:6px}.rep-c p{font-size:13px;color:var(--mut);margin-bottom:14px}
+.rep-c label{display:block;font:600 12.5px var(--head);color:var(--mut);margin-bottom:12px}
+.rep-c select,.rep-c textarea,.rep-c input{display:block;width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 14px var(--body)}
+.rep-a{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.rep-a button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:600 14px var(--head);color:var(--ink);cursor:pointer}
+.rep-a .rep-s{background:#D63B3B;border-color:#D63B3B;color:#fff}
+.rep-msg{color:#D63B3B;font-size:13px;margin-top:8px;min-height:18px}

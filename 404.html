@@ -18,11 +18,12 @@ import { getTK, validUsername, toast } from '/assets/core.js';
 import { renderProfile, applyTheme, wire } from '/assets/profile.js';
 const app = document.getElementById('app'), CFG = window.TK_CONFIG || {};
 const site = location.origin;
+let TK = null;
 function show(p, preview, tws) {
   let ov = null; try { ov = preview ? null : localStorage.getItem('tk_view_theme'); } catch (e) {}
   applyTheme(p, ov);
   app.innerHTML = renderProfile(p, { siteUrl: site, preview, twibbons: tws || [] });
-  wire(app, p, { siteUrl: site, toast });
+  wire(app, p, { siteUrl: site, toast, tk: TK, preview });
   if (!preview) document.title = (p.title || p.username) + ' · tautanku';
 }
 function notFound(name) {
@@ -38,10 +39,13 @@ if (/[?&]preview=1/.test(location.search)) {
   let name = decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '').replace(/^@/, '').toLowerCase();
   if (!name || name.includes('/') || validUsername(name)) notFound('');
   else {
-    const tk = await getTK();
+    const tk = await getTK(); TK = tk;
     const me = await new Promise(r => { const off = tk.onAuth(u => { r(u); off && off(); }); });
     const p = await tk.getProfile(name, me && me.uid);
-    if (!p) notFound(name); else show(p, false, await tk.listTwibbons(name));
+    if (!p) notFound(name); else {
+      show(p, false, await tk.listTwibbons(name));
+      if (!p.disabled && !(me && me.uid === p.uid)) { try { const k = 'tk_v_' + name; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); tk.trackView(name, p.uid); } } catch (e) { tk.trackView(name, p.uid); } }
+    }
   }
 }
 </script>

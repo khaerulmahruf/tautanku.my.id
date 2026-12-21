@@ -34,6 +34,9 @@ export async function adminHash(pw) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 export const ADMIN_SESSION_HOURS = 12;
+export const REPORT_REASONS = [['penipuan', 'Penipuan / phishing'], ['judi', 'Judi online'], ['pornografi', 'Pornografi / konten seksual'], ['kebencian', 'Ujaran kebencian / kekerasan'], ['hak-cipta', 'Pelanggaran hak cipta / merek'], ['spam', 'Spam / tautan berbahaya'], ['lainnya', 'Lainnya']];
+export function clickKey(label) { return 'k_' + String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40); }
+export function dayKey(d) { d = d || new Date(); return 'd' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
 
 /* ---------------- adaptor DEMO (localStorage) ---------------- */
 function demoAdapter() {
@@ -110,6 +113,17 @@ function demoAdapter() {
     async deleteTwibbon(id) { const db = load(); if (db.twibbons) delete db.twibbons[id]; save(db); return delay(true); },
     async useTwibbon(id) { const db = load(); const t = (db.twibbons || {})[id]; if (t) { t.uses = (t.uses || 0) + 1; save(db); } return true; },
     async adminListTwibbons() { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); return delay(Object.values(db.twibbons || {})); },
+    async trackView(name, uid) { const db = load(); db.stats = db.stats || {}; const st = db.stats[name] = db.stats[name] || { uid, views: 0, days: {}, clicks: {} }; st.views++; const k = dayKey(); st.days[k] = (st.days[k] || 0) + 1; save(db); return true; },
+    async trackClick(name, uid, key) { const db = load(); db.stats = db.stats || {}; const st = db.stats[name] = db.stats[name] || { uid, views: 0, days: {}, clicks: {} }; st.clicks[key] = (st.clicks[key] || 0) + 1; save(db); return true; },
+    async getStats(name) { return delay((load().stats || {})[name] || null); },
+    async adminListStats() { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); return delay(Object.entries(db.stats || {}).map(([k, v]) => Object.assign({ name: k }, v))); },
+    async report(d) { const db = load(); db.reports = db.reports || {}; const id = rid(); db.reports[id] = Object.assign({ id, status: 'baru', createdAt: Date.now() }, d); save(db); return delay(true); },
+    async adminListReports() { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); return delay(Object.values(db.reports || {})); },
+    async adminSetReport(id, status) { const db = load(); if (db.reports && db.reports[id]) db.reports[id].status = status; save(db); return delay(true); },
+    async adminDeleteReport(id) { const db = load(); if (db.reports) delete db.reports[id]; save(db); return delay(true); },
+    async adminListAdmins() { const db = load(); return delay(Object.keys(db.admins).map(uid => Object.assign({ uid, email: (db.auth[uid] || {}).email || '', username: (db.users[uid] || {}).username || '' }, typeof db.admins[uid] === 'object' ? db.admins[uid] : {}))); },
+    async adminAddAdmin(uid, label) { const db = load(); const su = sessionUser(); if (!su || !(db.adminSessions && db.adminSessions[su.uid] > Date.now())) throw err('permission-denied', 'Panel admin terkunci.'); db.admins[uid] = { role: 'admin', label: label || '', addedBy: su.uid, addedAt: Date.now() }; save(db); return delay(true); },
+    async adminRemoveAdmin(uid) { const db = load(); const su = sessionUser(); if (su && su.uid === uid) throw err('self', 'Tidak bisa mencabut akses admin milik sendiri.'); delete db.admins[uid]; save(db); return delay(true); },
     async adminHasPassword() { return delay(!!load().adminSecret); },
     async adminSetupPassword(pw) { const db = load(); if (db.adminSecret) throw err('exists', 'Kata sandi admin sudah dibuat.'); db.adminSecret = await adminHash(pw); save(db); return true; },
     async adminUnlock(uid, pw) { const db = load(); if (!db.admins[uid]) throw err('permission-denied', 'Akun ini bukan admin.'); if (!db.adminSecret || db.adminSecret !== await adminHash(pw)) throw err('bad', 'Kata sandi admin salah.'); db.adminSessions = db.adminSessions || {}; db.adminSessions[uid] = Date.now() + ADMIN_SESSION_HOURS * 36e5; save(db); return true; },
@@ -199,6 +213,17 @@ async function firebaseAdapter(conf) {
     deleteTwibbon: wrap(async id => { await F.deleteDoc(F.doc(db, 'twibbons', id)); return true; }),
     useTwibbon: async id => { try { await F.updateDoc(F.doc(db, 'twibbons', id), { uses: F.increment(1) }); } catch (e) {} return true; },
     adminListTwibbons: wrap(async () => { const q = await F.getDocs(F.collection(db, 'twibbons')); const o = []; q.forEach(d => o.push(d.data())); return o; }),
+    trackView: async (name, uid) => { try { await F.setDoc(F.doc(db, 'stats', name), { uid, views: F.increment(1), days: { [dayKey()]: F.increment(1) } }, { merge: true }); } catch (e) {} return true; },
+    trackClick: async (name, uid, key) => { try { await F.setDoc(F.doc(db, 'stats', name), { uid, clicks: { [key]: F.increment(1) } }, { merge: true }); } catch (e) {} return true; },
+    getStats: async name => { try { const s = await F.getDoc(F.doc(db, 'stats', name)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+    adminListStats: wrap(async () => { const q = await F.getDocs(F.collection(db, 'stats')); const o = []; q.forEach(d => o.push(Object.assign({ name: d.id }, d.data()))); return o; }),
+    report: wrap(async d => { await F.addDoc(F.collection(db, 'reports'), { type: d.type, target: d.target, reason: d.reason, note: d.note || '', contact: d.contact || '', status: 'baru', createdAt: F.serverTimestamp() }); return true; }),
+    adminListReports: wrap(async () => { const q = await F.getDocs(F.collection(db, 'reports')); const o = []; q.forEach(d => { const x = d.data(); o.push(Object.assign({}, x, { id: d.id, createdAt: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : x.createdAt })); }); return o; }),
+    adminSetReport: wrap(async (id, status) => { await F.updateDoc(F.doc(db, 'reports', id), { status }); return true; }),
+    adminDeleteReport: wrap(async id => { await F.deleteDoc(F.doc(db, 'reports', id)); return true; }),
+    adminListAdmins: wrap(async () => { const [a, u] = await Promise.all([F.getDocs(F.collection(db, 'admins')), F.getDocs(F.collection(db, 'users'))]); const um = {}; u.forEach(d => { um[d.id] = d.data(); }); const o = []; a.forEach(d => o.push(Object.assign({ uid: d.id, email: (um[d.id] || {}).email || '', username: (um[d.id] || {}).username || '' }, d.data()))); return o; }),
+    adminAddAdmin: wrap(async (uid, label) => { await F.setDoc(F.doc(db, 'admins', uid), { role: 'admin', label: label || '', addedBy: (auth.currentUser || {}).uid || '', addedAt: Date.now() }); return true; }),
+    adminRemoveAdmin: wrap(async uid => { if ((auth.currentUser || {}).uid === uid) throw Object.assign(new Error('Tidak bisa mencabut akses admin milik sendiri.'), { code: 'self' }); await F.deleteDoc(F.doc(db, 'admins', uid)); return true; }),
     adminHasPassword: async () => true,
     adminSetupPassword: async () => { throw Object.assign(new Error('Di mode online, kata sandi admin diatur lewat Firebase Console (lihat PANDUAN.md).'), { code: 'manual' }); },
     adminUnlock: wrap(async (uid, pw) => {

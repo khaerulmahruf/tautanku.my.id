@@ -60,7 +60,7 @@ import { getTK, esc, safeUrl, toast, demoBanner, adminHash, ADMIN_SESSION_HOURS 
 import { avatarHTML } from '/assets/profile.js';
 const $ = id => document.getElementById(id), app = $('app');
 const tk = await getTK(); demoBanner(tk);
-let all = [], filter = 'all', qtxt = '', me, tab = 'users', site = {};
+let all = [], filter = 'all', qtxt = '', me, tab = 'users', site = {}, STATS = {}, REPORTS = [];
 $('out').onclick = async () => { if (me) await tk.adminLock(me.uid); tk.signOut(); };
 $('lockBtn').onclick = async () => { await tk.adminLock(me.uid); $('lockBtn').style.display = 'none'; all = []; lockScreen('Panel admin sudah dikunci.'); };
 async function lockScreen(note) {
@@ -102,10 +102,51 @@ tk.onAuth(async u => {
   if (await tk.adminUnlocked(u.uid)) { $('lockBtn').style.display = ''; await load(); } else lockScreen();
 });
 async function load() {
-  try { [all, site] = await Promise.all([tk.adminList(), tk.getSite()]); } catch (e) { app.innerHTML = `<div class="gate"><h1>Gagal memuat.</h1><p>${esc(e.message)}</p></div>`; return; }
+  try { let sts, reps; [all, site, sts, reps] = await Promise.all([tk.adminList(), tk.getSite(), tk.adminListStats().catch(() => []), tk.adminListReports().catch(() => [])]); STATS = {}; sts.forEach(x => STATS[x.name] = x); REPORTS = reps; } catch (e) { app.innerHTML = `<div class="gate"><h1>Gagal memuat.</h1><p>${esc(e.message)}</p></div>`; return; }
   all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); draw();
 }
 function bindTabs() { $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; draw(); } }; }
+function exportCsv() {
+  const cols = ['username', 'nama', 'email', 'tanggal_daftar', 'status', 'alasan_tangguh', 'jumlah_tautan', 'jumlah_acara', 'kunjungan', 'klik', 'alamat_halaman'];
+  const q = v => { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = all.map(p => { const st = STATS[p.username] || {}; return [p.username, p.title || '', p.email || '', p.createdAt ? new Date(p.createdAt).toISOString().slice(0, 10) : '', p.disabled ? 'ditangguhkan' : 'aktif', p.disabledReason || '', (p.links || []).length, (p.events || []).length, st.views || 0, Object.values(st.clicks || {}).reduce((a, b) => a + b, 0), location.origin + '/' + p.username].map(q).join(';'); });
+  const csv = '\ufeff' + cols.join(';') + '\n' + rows.join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'tautanku-pengguna-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(all.length + ' pengguna diekspor');
+}
+function drawRep(tabs) {
+  const R = REPORTS.slice().sort((a, b) => (a.status === 'baru' ? 0 : 1) - (b.status === 'baru' ? 0 : 1) || (b.createdAt || 0) - (a.createdAt || 0));
+  const RL = { penipuan: 'Penipuan / phishing', judi: 'Judi online', pornografi: 'Pornografi', kebencian: 'Kebencian / kekerasan', 'hak-cipta': 'Hak cipta / merek', spam: 'Spam / tautan berbahaya', lainnya: 'Lainnya' };
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="muted" style="margin:-6px 0 14px">${R.filter(r => r.status === 'baru').length} laporan baru · ${R.length} total</p>
+  <div class="list">${R.length ? R.map(r => { const link = r.type === 'twibbon' ? '/twibbon/?id=' + encodeURIComponent(r.target) : '/' + encodeURIComponent(r.target); return `<div class="row${r.status === 'baru' ? '' : ' done'}" data-r="${esc(r.id)}" style="${r.status === 'baru' ? '' : 'opacity:.6'}">
+    <div class="av" style="background:${r.status === 'baru' ? '#FADADA' : 'var(--card2)'};color:#8A1F1F">⚑</div>
+    <div class="who"><b>${esc(RL[r.reason] || r.reason)}</b>${r.status === 'baru' ? '<span class="pill bad">baru</span>' : '<span class="pill">selesai</span>'}<br><a href="${link}" target="_blank" rel="noopener">${r.type === 'twibbon' ? 'twibbon ' : '/'}${esc(r.target)}</a>
+      <div class="meta">${fmt(r.createdAt)}${r.contact ? ' · kontak: ' + esc(r.contact) : ''}</div>${r.note ? `<div class="meta" style="color:var(--ink);margin-top:4px">“${esc(r.note)}”</div>` : ''}</div>
+    <div class="acts">${r.type === 'profile' ? `<button class="btn sm" data-ra="off" data-u="${esc(r.target)}">Tangguhkan halaman</button>` : ''}<button class="btn sm" data-ra="${r.status === 'baru' ? 'done' : 'new'}">${r.status === 'baru' ? 'Tandai selesai' : 'Buka lagi'}</button><button class="btn sm d" data-ra="del">Hapus</button></div></div>`; }).join('') : '<p class="muted">Belum ada laporan. 🎉</p>'}</div>`;
+  bindTabs();
+  app.querySelectorAll('[data-ra]').forEach(b => b.onclick = async () => { const id = b.closest('[data-r]').dataset.r; try {
+    if (b.dataset.ra === 'done' || b.dataset.ra === 'new') await tk.adminSetReport(id, b.dataset.ra === 'done' ? 'selesai' : 'baru');
+    if (b.dataset.ra === 'del') { if (!confirm('Hapus laporan ini?')) return; await tk.adminDeleteReport(id); }
+    if (b.dataset.ra === 'off') { const why = prompt('Alasan menangguhkan @' + b.dataset.u + ':', 'Dilaporkan pengunjung: melanggar ketentuan'); if (why == null) return; await tk.adminSetDisabled(b.dataset.u, true, why.slice(0, 200)); await tk.adminSetReport(id, 'selesai'); }
+    toast('Diperbarui'); await load(); } catch (x) { toast(x.message || 'Gagal', 'bad'); } });
+}
+async function drawAdm(tabs) {
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}<div class="spin"></div>`; bindTabs();
+  let A = []; try { A = await tk.adminListAdmins(); } catch (e) { app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="msg bad">${esc(e.message)}</p>`; bindTabs(); return; }
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}
+  <div class="card" style="padding:20px;max-width:760px;margin-bottom:16px"><h2 style="font:700 18px var(--head);margin-bottom:6px">Tambah admin</h2>
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">Orang itu harus sudah mendaftar di tautanku. Admin baru memakai <b>kata sandi admin yang sama</b> untuk membuka panel, jadi beri tahu secara pribadi.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="newAdm" placeholder="username, mis. timetoexplore" style="max-width:300px" autocomplete="off"><input class="in" id="newLbl" placeholder="catatan (opsional), mis. moderator" style="max-width:240px"><button class="btn p" id="addAdm">Jadikan admin</button></div></div>
+  <div class="list">${A.map(a => `<div class="row" data-uid="${esc(a.uid)}"><div class="av" style="background:var(--navy);color:var(--acc)">★</div><div class="who"><b>${esc(a.username ? '@' + a.username : '(belum punya halaman)')}</b>${a.uid === me.uid ? '<span class="pill">kamu</span>' : ''}<div class="meta">${esc(a.email || '-')}${a.label ? ' · ' + esc(a.label) : ''}${a.addedAt ? ' · ditambahkan ' + fmt(a.addedAt) : ''}</div><div class="meta mono" style="font-size:11px">${esc(a.uid)}</div></div>
+    <div class="acts"><button class="btn sm d" data-rm ${a.uid === me.uid ? 'disabled title="Tidak bisa mencabut diri sendiri"' : ''}>Cabut admin</button></div></div>`).join('')}</div>`;
+  bindTabs();
+  $('addAdm').onclick = async () => { const n = $('newAdm').value.trim().toLowerCase().replace(/^@/, ''); const p = all.find(x => x.username === n);
+    if (!p) { toast('Username @' + n + ' tidak ditemukan.', 'bad'); return; }
+    if (A.some(a => a.uid === p.uid)) { toast('@' + n + ' sudah admin.', 'bad'); return; }
+    if (!confirm('Jadikan @' + n + ' (' + (p.email || '') + ') sebagai admin? Ia bisa menangguhkan & menghapus halaman siapa pun.')) return;
+    try { await tk.adminAddAdmin(p.uid, $('newLbl').value.trim().slice(0, 40)); toast('@' + n + ' sekarang admin'); drawAdm(document.getElementById('tabs').outerHTML); } catch (x) { toast(x.message || 'Gagal', 'bad'); } };
+  app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const uid = b.closest('[data-uid]').dataset.uid; if (!confirm('Cabut akses admin akun ini?')) return; try { await tk.adminRemoveAdmin(uid); toast('Akses admin dicabut'); drawAdm(document.getElementById('tabs').outerHTML); } catch (x) { toast(x.message || 'Gagal', 'bad'); } });
+}
 async function drawTw(tabs) {
   app.innerHTML = `<h1>Panel admin</h1>${tabs}<div class="spin"></div>`; bindTabs();
   let L = []; try { L = await tk.adminListTwibbons(); } catch (e) { app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="msg bad">${esc(e.message)}</p>`; bindTabs(); return; }
@@ -143,15 +184,17 @@ function draw() {
   const n = all.length, off = all.filter(p => p.disabled).length, nw = all.filter(p => (p.createdAt || 0) > week).length, lk = all.reduce((s, p) => s + (p.links || []).filter(x => !x.hidden).length, 0);
   let list = all.filter(p => filter === 'all' || (filter === 'off' ? p.disabled : !p.disabled));
   if (qtxt) list = list.filter(p => [p.username, p.title, p.email].join(' ').toLowerCase().includes(qtxt));
-  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['tw', 'Twibbon'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['rep', 'Laporan' + (REPORTS.filter(r => r.status === 'baru').length ? ' (' + REPORTS.filter(r => r.status === 'baru').length + ')' : '')], ['tw', 'Twibbon'], ['adm', 'Admin'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (tab === 'site') { drawSite(tabs); return; }
   if (tab === 'tw') { drawTw(tabs); return; }
+  if (tab === 'rep') { drawRep(tabs); return; }
+  if (tab === 'adm') { drawAdm(tabs); return; }
   app.innerHTML = `<h1>Panel admin</h1>${tabs}
-  <div class="stats"><div class="stat"><b>${n}</b><span>Total halaman</span></div><div class="stat sky"><b>${nw}</b><span>Baru 7 hari terakhir</span></div><div class="stat peach"><b>${off}</b><span>Ditangguhkan</span></div><div class="stat lime"><b>${lk}</b><span>Tautan aktif</span></div></div>
-  <div class="tools"><input class="in" id="q" placeholder="Cari username, nama, atau email…" value="${esc(qtxt)}"><div class="seg" id="flt">${[['all', 'Semua'], ['on', 'Aktif'], ['off', 'Ditangguhkan']].map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('')}</div><button class="btn sm" id="rl">↻ Muat ulang</button></div>
+  <div class="stats"><div class="stat"><b>${n}</b><span>Total halaman</span></div><div class="stat sky"><b>${nw}</b><span>Baru 7 hari terakhir</span></div><div class="stat peach"><b>${off}</b><span>Ditangguhkan</span></div><div class="stat lime"><b>${Object.values(STATS).reduce((a, x) => a + (x.views || 0), 0).toLocaleString('id-ID')}</b><span>Total kunjungan · ${lk} tautan aktif</span></div></div>
+  <div class="tools"><input class="in" id="q" placeholder="Cari username, nama, atau email…" value="${esc(qtxt)}"><div class="seg" id="flt">${[['all', 'Semua'], ['on', 'Aktif'], ['off', 'Ditangguhkan']].map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('')}</div><button class="btn sm" id="rl">↻ Muat ulang</button><button class="btn sm" id="csv">⬇ Ekspor CSV</button></div>
   <div class="list">${list.length ? list.map(row).join('') : '<p class="muted">Tidak ada data.</p>'}</div>`;
   $('q').oninput = e => { qtxt = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); };
-  $('rl').onclick = load; bindTabs();
+  $('rl').onclick = load; bindTabs(); $('csv').onclick = exportCsv;
   $('flt').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; draw(); } };
 }
 function row(p) {
@@ -159,8 +202,8 @@ function row(p) {
   return `<div class="row${p.disabled ? ' off' : ''}" data-u="${esc(p.username)}">
     <div class="av">${avatarHTML(p.avatar, p.title || p.username)}</div>
     <div class="who"><b>${esc(p.title || p.username)}</b>${p.disabled ? '<span class="pill bad">ditangguhkan</span>' : ''}${p.uid === me.uid ? '<span class="pill">kamu</span>' : ''}<br><a href="/${esc(p.username)}" target="_blank" rel="noopener">/${esc(p.username)}</a>
-      <div class="meta">${esc(p.email || '-')} · daftar ${fmt(p.createdAt)} · ${L.length} tautan</div>${p.disabled && p.disabledReason ? `<div class="rs">Alasan: ${esc(p.disabledReason)}</div>` : ''}</div>
-    <div class="acts"><button class="btn sm" data-a="links">Tautan</button>${p.disabled ? '<button class="btn sm" data-a="on">Aktifkan</button>' : `<button class="btn sm" data-a="off" ${p.uid === me.uid ? 'disabled' : ''}>Tangguhkan</button>`}<button class="btn sm d" data-a="del" ${p.uid === me.uid ? 'disabled' : ''}>Hapus</button></div>
+      <div class="meta">${esc(p.email || '-')} · daftar ${fmt(p.createdAt)} · ${L.length} tautan · ${((STATS[p.username] || {}).views || 0).toLocaleString('id-ID')} kunjungan</div>${p.disabled && p.disabledReason ? `<div class="rs">Alasan: ${esc(p.disabledReason)}</div>` : ''}</div>
+    <div class="acts"><button class="btn sm" data-a="links">Tautan</button><a class="btn sm" href="/dashboard/?as=${encodeURIComponent(p.username)}">Edit</a>${p.disabled ? '<button class="btn sm" data-a="on">Aktifkan</button>' : `<button class="btn sm" data-a="off" ${p.uid === me.uid ? 'disabled' : ''}>Tangguhkan</button>`}<button class="btn sm d" data-a="del" ${p.uid === me.uid ? 'disabled' : ''}>Hapus</button></div>
     <div class="links">${L.length ? L.map(x => `<div><span>${esc(x.group || 'utama')}${x.hidden ? ' · disembunyikan' : ''}</span><b>${esc(x.label || '-')}</b>${safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.url)}</a>` : `<span>${esc(x.url || '')}</span>`}</div>`).join('') : '<span>Belum ada tautan.</span>'}</div>
   </div>`;
 }

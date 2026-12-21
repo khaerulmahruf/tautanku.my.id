@@ -101,12 +101,12 @@ body.m-pv .pv{display:block}
 
 <script src="/assets/config.js"></script>
 <script type="module">
-import { getTK, esc, safeUrl, toast, demoBanner } from '/assets/core.js';
+import { getTK, esc, safeUrl, toast, demoBanner, clickKey, dayKey } from '/assets/core.js';
 import { icon, avatarHTML, AVATAR_ICONS } from '/assets/profile.js';
 const $ = id => document.getElementById(id);
 const tk = await getTK(); demoBanner(tk);
 const SITE = location.origin;
-let me, uname, P, saved = '', ptimer, OPEN = new WeakSet(), SITECFG = {}, TWS = [];
+let me, uname, P, saved = '', ptimer, OPEN = new WeakSet(), SITECFG = {}, TWS = [], STATS = null, ASADMIN = false;
 const MAX_EVENTS = 30, MAX_TW = 10;
 
 const ACC = ['#FF8A2B', '#3B6BFF', '#1E9E5A', '#E0457B', '#8B5CF6', '#14161C', '#F2C230', '#0EA5A4'];
@@ -120,8 +120,10 @@ tk.onAuth(async u => {
   if (!u) { location.replace('/masuk/'); return; }
   if (me && me.uid === u.uid) return; me = u;
   const acc = await tk.getAccount(u.uid);
-  if (!acc || !acc.username) { location.replace('/masuk/'); return; }
-  uname = acc.username;
+  const asName = (new URLSearchParams(location.search).get('as') || '').toLowerCase();
+  if (asName && await tk.isAdmin(u.uid) && await tk.adminUnlocked(u.uid)) { ASADMIN = true; uname = asName; }
+  else if (asName) { toast('Mode admin butuh panel admin yang sudah dibuka kuncinya.', 'bad'); }
+  if (!ASADMIN) { if (!acc || !acc.username) { location.replace('/masuk/'); return; } uname = acc.username; }
   P = await tk.getProfile(uname, u.uid);
   if (!P) { $('layout').innerHTML = '<div class="card sec">Halaman tidak ditemukan. Hubungi admin.</div>'; return; }
   P = JSON.parse(JSON.stringify(P)); P.links = P.links || []; P.socials = P.socials || {}; P.cta = P.cta || {}; P.avatar = P.avatar || {}; P.events = P.events || []; P.style = Object.assign({ font: 'grotesk', bg: 'grain', radius: 'round' }, P.style || {});
@@ -129,7 +131,7 @@ tk.onAuth(async u => {
   $('who').textContent = u.email || u.name; $('menuBtn').textContent = (P.title || uname).slice(0, 1).toUpperCase();
   const url = SITE + '/' + uname; $('myUrl').innerHTML = esc(url.replace(/^https?:\/\//, '')).replace('/' + esc(uname), '/<b>' + esc(uname) + '</b>'); $('myUrl').href = url; $('viewLink').href = url;
   if (await tk.isAdmin(u.uid)) $('adminLink').style.display = '';
-  SITECFG = await tk.getSite(); TWS = await tk.listTwibbons(uname);
+  SITECFG = await tk.getSite(); TWS = await tk.listTwibbons(uname); STATS = await tk.getStats(uname);
   build();
 });
 
@@ -155,8 +157,10 @@ function build() {
   const nu = /[?&]baru=1/.test(location.search);
   $('layout').innerHTML = `<div class="ed" id="ed">
     ${P.disabled ? `<div class="banner bad"><b>Halamanmu sedang ditangguhkan</b> dan tidak tampil untuk publik.${P.disabledReason ? ' Alasan: ' + esc(P.disabledReason) : ''} Hubungi ${esc((window.TK_CONFIG || {}).CONTACT_EMAIL || 'admin')} jika menurutmu ini keliru.</div>` : ''}
+    ${ASADMIN ? `<div class="banner bad" style="background:#1B2440;color:#F4F1EA;border-color:#1B2440"><b>🛠 Mode admin:</b> kamu sedang mengedit halaman <b>@${esc(uname)}</b>. Perubahan yang disimpan langsung tampil di halaman mereka. <a href="/admin/" style="color:#FF8A2B;text-decoration:underline">← Kembali ke panel admin</a></div>` : ''}
     ${SITECFG.announceOn && SITECFG.announce ? `<div class="banner info" style="background:var(--sky);color:var(--navy)"><b>📣 Info dari tautanku:</b> ${esc(SITECFG.announce)}</div>` : ''}
     ${nu ? `<div class="banner info"><b>Halamanmu sudah jadi! 🎉</b> Isi profil dan tambahkan tautan pertama, lalu klik <b>Simpan</b>.</div>` : ''}
+    ${statsHTML()}
     <section class="card sec"><h2><b>01</b>Profil</h2>
       ${fld('title', 'Nama tampil', { max: 60, hint: 'Tips: tulis titik seperti "time to .explore" — huruf setelah titik pertama otomatis diberi warna aksen.' })}
       ${fld('bio', 'Bio singkat', { area: 1, max: 300, ph: 'Ceritakan singkat siapa kamu atau apa usahamu.' })}
@@ -179,7 +183,7 @@ function build() {
       <div class="row2">${fld('cta.label', 'Teks tombol', { max: 50, ph: 'Konsultasi via WhatsApp' })}${fld('cta.url', 'Alamat tujuan', { max: 500, ph: 'https://wa.me/62…' })}</div>
     </section>
     <section class="card sec"><h2><b>05</b>Sosial media</h2>
-      <div class="row2">${fld('socials.instagram', 'Instagram', { ph: '@username' })}${fld('socials.tiktok', 'TikTok', { ph: '@username' })}${fld('socials.youtube', 'YouTube', { ph: '@channel' })}${fld('socials.whatsapp', 'WhatsApp', { ph: '0812… atau 62812…' })}${fld('socials.email', 'Email', { ph: 'nama@email.com', type: 'email' })}${fld('socials.website', 'Website', { max: 300, ph: 'https://…' })}</div>
+      <div class="row2">${fld('socials.instagram', 'Instagram', { ph: '@username' })}${fld('socials.tiktok', 'TikTok', { ph: '@username' })}${fld('socials.youtube', 'YouTube', { ph: '@channel' })}${fld('socials.linkedin', 'LinkedIn', { max: 200, ph: 'linkedin.com/in/namakamu' })}${fld('socials.whatsapp', 'WhatsApp', { ph: '0812… atau 62812…' })}${fld('socials.email', 'Email', { ph: 'nama@email.com', type: 'email' })}${fld('socials.website', 'Website', { max: 300, ph: 'https://…' })}</div>
     </section>
     <section class="card sec"><h2><b>06</b>Tautan <small id="lcount"></small></h2>
       <div class="adds"><button class="btn sm p" data-add="utama">+ Tautan</button><button class="btn sm" data-add="rekomendasi">+ Produk rekomendasi</button><button class="btn sm" data-add="info">+ Info / pengumuman</button></div>
@@ -190,20 +194,22 @@ function build() {
       <div class="adds"><button class="btn sm p" data-addev>+ Tambah acara</button></div>
       <div id="events"></div>
     </section>
-    <section class="card sec"><h2><b>08</b>Twibbon <small id="tcount"></small></h2>
+    <section class="card sec" ${ASADMIN ? 'style="display:none"' : ''}><h2><b>08</b>Twibbon <small id="tcount"></small></h2>
       <p class="muted" style="font-size:13.5px;margin:-6px 0 14px">Unggah bingkai PNG dengan bagian tengah transparan. Pengunjung bisa memasang fotonya, lalu mengunduh hasilnya. Twibbon tersimpan langsung (tidak perlu klik Simpan).</p>
       <div id="twlist"></div>
-      <details class="item" id="twNew" style="padding:0"><summary class="ih" style="list-style:none"><span class="t"><b>+ Buat twibbon baru</b><span>PNG transparan, persegi 1:1 atau potret 4:5</span></span></summary>
+      <details class="item" id="twNew" style="padding:0"><summary class="ih" style="list-style:none"><span class="t"><b>+ Buat twibbon baru</b><span>PNG transparan · Feed 1:1 / 4:5 · Story & Snap 9:16 · Landscape 16:9</span></span></summary>
         <div style="padding:14px">
           <label class="f"><span>Judul</span><input class="in" id="twTitle" maxlength="80" placeholder="Contoh: Saya pakai tautanku!"></label>
           <label class="f"><span>Caption untuk dibagikan (opsional)</span><textarea class="in" id="twCap" maxlength="1000" rows="3" placeholder="Semua tautanku sekarang ada di satu halaman ✦ #tautanku"></textarea></label>
-          <label class="f"><span>File bingkai (PNG transparan)</span><input class="in" id="twFile" type="file" accept="image/png,image/webp"></label>
+          <label class="f"><span>File bingkai (PNG transparan)</span><input class="in" id="twFile" type="file" accept="image/png,image/webp"><small>Ukuran yang didukung: 1080×1080 (feed), 1080×1350 (feed potret), 1080×1920 (story/reels/snap), 1920×1080 (landscape). Ukuran lain dengan rasio serupa juga bisa.</small></label>
           <div id="twPrev" style="display:none;margin:4px 0 14px"></div>
           <button class="btn a" id="twCreate" type="button">Terbitkan twibbon</button><div class="msg" id="twMsg"></div>
         </div></details>
     </section>
-    <section class="card sec danger"><h2><b>09</b>Akun</h2>
+    <section class="card sec danger" ${ASADMIN ? 'style="display:none"' : ''}><h2><b>09</b>Akun</h2>
       <p class="muted" style="font-size:14px">Username: <b class="mono" style="color:var(--ink)">${esc(uname)}</b> (tidak bisa diganti)<br>Email: ${esc(me.email || '-')}</p>
+      <div class="sub">Cadangan isi halaman</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="expJson">⬇ Unduh cadangan (.json)</button><label class="btn sm" style="cursor:pointer">⬆ Impor dari file<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+      <p class="muted" style="font-size:12px;margin-top:6px">Impor mengganti isi profil, tampilan, tautan, dan agenda dengan isi file. Username tidak berubah. Periksa pratinjau, lalu klik Simpan.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn sm" id="logout2">Keluar</button><button class="btn sm d" id="del">Hapus akun & halaman</button></div>
     </section>
   </div>
@@ -215,7 +221,8 @@ function avOpts() {
   const t = P.avatar.type || 'initial'; let h = '';
   if (t === 'initial') h = fld('avatar.text', 'Teks (maks. 2 huruf)', { max: 2, ph: 'TE' });
   if (t === 'icon') h = `<div class="sub" style="margin-top:0">Pilih ikon</div><div class="icgrid" data-icp="avatar.icon">${AVATAR_ICONS.map(i => `<button type="button" data-v="${i}" class="${(P.avatar.icon || 'pin') === i ? 'on' : ''}" aria-label="${i}">${icon(i)}</button>`).join('')}</div>`;
-  if (t === 'url') h = fld('avatar.url', 'Alamat gambar (https://…)', { max: 500, hint: 'Gunakan tautan gambar publik (misalnya dari Instagram/Google Drive yang dibagikan publik). Gambar tidak diunggah ke tautanku.' });
+  if (t === 'url') h = `<label class="f"><span>Unggah gambar dari perangkat</span><input class="in" type="file" id="avFile" accept="image/*"><small>Otomatis dipotong persegi & dikompres (±20–40 KB). Logo atau ikon brand juga bisa.</small></label>
+    <details style="margin-bottom:12px"><summary class="muted" style="font-size:13px;cursor:pointer">atau pakai alamat gambar (URL)</summary>${fld('avatar.url', 'Alamat gambar (https://…)', { max: 500 })}</details>`;
   if (t !== 'url') h += `<div class="sub">Warna latar</div>${swatch('avatar.bg', BGS)}<div class="sub">Warna ${t === 'icon' ? 'ikon' : 'huruf'}</div>${swatch('avatar.fg', FGS)}`;
   else h += `<div class="sub">Warna latar (cadangan)</div>${swatch('avatar.bg', BGS)}`;
   $('avOpts').innerHTML = h;
@@ -245,13 +252,38 @@ function renderLinks() {
           ${g === 'utama' ? `<div class="sub" style="margin-top:0">Ukuran kartu</div><div class="seg" data-lseg="size">${[['s', 'Kecil'], ['w', 'Lebar'], ['l', 'Besar']].map(([k, l]) => `<button type="button" data-v="${k}" class="${(x.size || 's') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
             <label class="f" style="margin-top:12px"><span>Warna kartu</span><select class="in" data-l="color">${[['', 'Otomatis (bergantian)'], ['plain', 'Polos'], ['sky', 'Biru muda'], ['peach', 'Peach'], ['lime', 'Lime'], ['acc', 'Warna aksen'], ['navy', 'Navy']].map(([k, l]) => `<option value="${k}" ${(x.color || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <label class="chk"><input type="checkbox" data-lc="highlight" ${x.highlight ? 'checked' : ''}> Sorot dengan warna biru (mengalahkan warna kartu)</label>` : ''}
-          ${g === 'rekomendasi' ? `<div class="row2"><label class="f"><span>Gambar produk (URL, opsional)</span><input class="in" data-l="image" value="${esc(x.image || '')}" maxlength="800" placeholder="https://…jpg"></label><label class="f"><span>Nama toko (opsional)</span><input class="in" data-l="shop" value="${esc(x.shop || '')}" maxlength="30" placeholder="Otomatis dari alamat"></label></div>` : ''}
+          ${g === 'rekomendasi' ? `<div class="row2"><label class="f"><span>Gambar produk (opsional)</span><input class="in" type="file" accept="image/*" data-limg><small>${x.image ? (x.image.startsWith('data:') ? '✓ gambar terunggah · ' : '✓ dari URL · ') + '<a href="#" data-limgdel style="text-decoration:underline">hapus</a>' : 'Unggah, atau tempel URL di bawah'}</small><input class="in" data-l="image" value="${esc(x.image && x.image.startsWith('data:') ? '' : (x.image || ''))}" maxlength="800" placeholder="https://…jpg" style="margin-top:6px"></label><label class="f"><span>Nama toko (opsional)</span><input class="in" data-l="shop" value="${esc(x.shop || '')}" maxlength="30" placeholder="Otomatis dari alamat"></label></div>` : ''}
           <div class="msg bad" data-warn></div>
         </div></div>`;
     });
   });
   box.innerHTML = h;
   box.querySelectorAll('[data-warn]').forEach(w => { const i = +w.closest('.item').dataset.i; checkUrl(i, w); });
+}
+async function importJson(file) {
+  try {
+    const d = JSON.parse(await file.text()); if (!d || typeof d !== 'object') throw 0;
+    const keep = { uid: P.uid, username: uname, disabled: P.disabled, disabledReason: P.disabledReason, createdAt: P.createdAt };
+    const allow = ['title', 'bio', 'sticker', 'marquee', 'terminal', 'avatar', 'theme', 'accent', 'style', 'socials', 'cta', 'disclosure', 'links', 'events'];
+    if (!confirm('Ganti isi halaman dengan isi file "' + file.name + '"? Perubahan belum tersimpan sampai kamu klik Simpan.')) return;
+    allow.forEach(k => { if (k in d) P[k] = d[k]; });
+    Object.assign(P, keep); P.links = (P.links || []).slice(0, MAX_LINKS); P.events = (P.events || []).slice(0, MAX_EVENTS); P.socials = P.socials || {}; P.cta = P.cta || {}; P.avatar = P.avatar || {}; P.style = Object.assign({ font: 'grotesk', bg: 'grain', radius: 'round' }, P.style || {});
+    build(); changed(); toast('Isi file dimuat. Periksa pratinjau, lalu klik Simpan.');
+  } catch (x) { toast('File tidak valid. Gunakan file cadangan .json dari tautanku.', 'bad'); }
+}
+function statsHTML() {
+  const st = STATS || { views: 0, days: {}, clicks: {} }, days = st.days || {}, clicks = st.clicks || {};
+  const arr = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); arr.push([d, days[dayKey(d)] || 0]); }
+  const max = Math.max(1, ...arr.map(a => a[1])), wk = arr.slice(7).reduce((a, b) => a + b[1], 0), td = arr[13][1];
+  const names = {}; (P.links || []).forEach(x => { names[clickKey(x.label)] = x.label; }); (P.events || []).forEach(x => { names[clickKey('event-' + x.title)] = 'Acara: ' + x.title; }); names[clickKey('cta')] = 'Tombol utama'; ['instagram', 'tiktok', 'youtube', 'linkedin', 'whatsapp', 'email', 'website'].forEach(k => names['k_soc_' + k] = 'Ikon ' + k); (TWS || []).forEach(t => { names[clickKey('twibbon ' + (t.title || t.id))] = 'Twibbon: ' + (t.title || ''); });
+  const top = Object.entries(clicks).sort((a, b) => b[1] - a[1]).slice(0, 8), totalC = Object.values(clicks).reduce((a, b) => a + b, 0);
+  return `<section class="card sec"><h2><b>📈</b>Statistik <small>${ASADMIN ? '@' + esc(uname) : 'hanya terlihat olehmu'}</small></h2>
+    <div class="row2" style="grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">${[[st.views || 0, 'Total kunjungan'], [wk, '7 hari terakhir'], [td, 'Hari ini'], [totalC, 'Total klik']].map(([n, l], i) => `<div style="padding:12px;border-radius:14px;background:${['var(--card2)', 'var(--sky)', 'var(--peach)', 'var(--lime)'][i]}"><b style="display:block;font:700 24px var(--head)">${n.toLocaleString('id-ID')}</b><span style="font-size:12px;color:var(--mut)">${l}</span></div>`).join('')}</div>
+    <div style="display:flex;align-items:flex-end;gap:4px;height:90px;padding:8px 2px 0;border-bottom:1px solid var(--line)">${arr.map(([d, n]) => `<div title="${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}: ${n} kunjungan" style="flex:1;height:${Math.max(3, n / max * 100)}%;background:${n ? 'var(--acc)' : 'var(--line)'};border-radius:5px 5px 2px 2px"></div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--dim);margin-top:5px"><span>${arr[0][0].toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span><span>hari ini</span></div>
+    <div class="sub">Tautan paling banyak diklik</div>
+    ${top.length ? top.map(([k, n]) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(names[k] || k.replace(/^k_/, '').replace(/_/g, ' '))}</span><span style="width:40%;height:8px;border-radius:8px;background:var(--card2);overflow:hidden"><span style="display:block;height:100%;width:${n / top[0][1] * 100}%;background:var(--blue)"></span></span><b class="mono" style="font-size:12.5px;width:38px;text-align:right">${n}</b></div>`).join('') : '<p class="empty">Belum ada klik. Bagikan halamanmu dulu.</p>'}
+    <p class="muted" style="font-size:12px;margin-top:10px">Kunjungan dihitung sekali per sesi browser; kunjungan dari akunmu sendiri tidak dihitung.</p></section>`;
 }
 function renderEvents() {
   const box = $('events'), E = P.events; $('ecount').textContent = E.length + ' / ' + MAX_EVENTS;
@@ -276,11 +308,21 @@ function renderTw() {
     <span class="ctl"><button type="button" data-twa="open" aria-label="Buka">↗</button><button type="button" data-twa="copy" aria-label="Salin tautan">⧉</button><button type="button" data-twa="hide" aria-label="Sembunyikan">${svg(t.hidden ? 'eyeoff' : 'eye')}</button><button type="button" data-twa="del" aria-label="Hapus">${svg('trash')}</button></span></div></div>`).join('') : '<p class="empty">Belum ada twibbon.</p>';
 }
 let twData = null;
+async function squareImage(file, size, q) {
+  if (!/^image\//.test(file.type)) throw new Error('Pilih file gambar.');
+  if (file.size > 15 * 1048576) throw new Error('Gambar maksimal 15 MB.');
+  const bm = await (window.createImageBitmap ? createImageBitmap(file) : new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = URL.createObjectURL(file); }));
+  const s0 = Math.min(bm.width, bm.height), c = document.createElement('canvas'); c.width = c.height = size;
+  c.getContext('2d').drawImage(bm, (bm.width - s0) / 2, (bm.height - s0) / 2, s0, s0, 0, 0, size, size);
+  let out = c.toDataURL('image/webp', q); if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);
+  return out;
+}
+function ratioName(w, h) { const r = w / h; return r > 1.6 ? 'landscape' : r > 1.05 ? 'mendatar' : r > 0.95 ? 'feed 1:1' : r > 0.7 ? 'feed potret 4:5' : 'story / snap 9:16'; }
 async function processFrame(file) {
   const url = URL.createObjectURL(file); const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
   let w = im.naturalWidth, h = im.naturalHeight; const r = w / h;
-  if (r < 0.7 || r > 1.25) throw new Error('Gunakan bingkai persegi (1:1) atau potret (4:5).');
-  const max = 1080; if (w > h) { w = max; h = Math.round(max / r); } else { h = Math.round(max * (r < 0.95 ? 1.25 : 1)); w = Math.round(h * r); }
+  if (r < 0.45 || r > 2.1) throw new Error('Rasio bingkai tidak didukung. Gunakan 1:1, 4:5, 9:16, 16:9, atau 1.91:1.');
+  const sc = Math.min(1, 1080 / Math.min(w, h), 1920 / Math.max(w, h)); w = Math.round(w * sc); h = Math.round(h * sc);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
   const a = x.getImageData(0, 0, w, h).data; let tr = 0; for (let i = 3; i < a.length; i += 16) if (a[i] < 20) tr++;
   const ratioT = tr / (a.length / 16); if (ratioT < 0.05) throw new Error('Bingkai belum punya area transparan. Gunakan PNG dengan bagian tengah transparan.');
@@ -307,7 +349,10 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'twFile' && t.files[0]) { const m = $('twMsg'); m.textContent = 'Memproses…'; m.className = 'msg'; processFrame(t.files[0]).then(d => { twData = d; m.textContent = ''; const pv = $('twPrev'); pv.style.display = ''; pv.innerHTML = `<div style="width:160px;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/14px 14px"><img src="${d.frame}" style="width:100%;display:block"></div><small class="muted">${d.w}×${d.h}px · ${Math.round(d.frame.length / 1024)} KB</small>`; }, x => { twData = null; m.className = 'msg bad'; m.textContent = x.message || 'File tidak bisa dibaca.'; }); return; }
+  if (t.id === 'avFile' && t.files[0]) { squareImage(t.files[0], 320, .85).then(d => { P.avatar.url = d; P.avatar.type = 'url'; const u = document.querySelector('[data-p="avatar.url"]'); if (u) u.value = ''; changed(); toast('Avatar diunggah (' + Math.round(d.length / 1024) + ' KB). Jangan lupa Simpan.'); }, x => toast(x.message || 'Gagal memproses gambar', 'bad')); return; }
+  if (t.hasAttribute && t.hasAttribute('data-limg') && t.files[0]) { const i = +t.closest('.item').dataset.i; squareImage(t.files[0], 360, .8).then(d => { P.links[i].image = d; renderLinks(); changed(); toast('Gambar produk diunggah. Jangan lupa Simpan.'); }, x => toast(x.message || 'Gagal memproses gambar', 'bad')); return; }
+  if (t.id === 'impFile' && t.files[0]) { importJson(t.files[0]); t.value = ''; return; }
+  if (t.id === 'twFile' && t.files[0]) { const m = $('twMsg'); m.textContent = 'Memproses…'; m.className = 'msg'; processFrame(t.files[0]).then(d => { twData = d; m.textContent = ''; const pv = $('twPrev'); pv.style.display = ''; pv.innerHTML = `<div style="width:160px;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/14px 14px"><img src="${d.frame}" style="width:100%;display:block"></div><small class="muted">${d.w}×${d.h}px · ${ratioName(d.w, d.h)} · ${Math.round(d.frame.length / 1024)} KB</small>`; }, x => { twData = null; m.className = 'msg bad'; m.textContent = x.message || 'File tidak bisa dibaca.'; }); return; }
   if (t.dataset.c) { P[t.dataset.c] = t.checked; changed(); }
   if (t.dataset.lc) { P.links[+t.closest('.item').dataset.i][t.dataset.lc] = t.checked; changed(); }
   if (t.dataset.l && t.tagName === 'SELECT') { P.links[+t.closest('.item').dataset.i][t.dataset.l] = t.value; changed(); }
@@ -326,6 +371,7 @@ document.addEventListener('click', e => {
     P.links.push(nx); OPEN.add(nx);
     renderLinks(); changed(); const el = document.querySelector(`.item[data-i="${P.links.length - 1}"] [data-l=label]`); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return;
   }
+  if (t.hasAttribute('data-limgdel')) { e.preventDefault(); const i = +t.closest('.item').dataset.i; P.links[i].image = ''; renderLinks(); changed(); return; }
   if (t.hasAttribute('data-addev')) { if (P.events.length >= MAX_EVENTS) { toast('Maksimal ' + MAX_EVENTS + ' acara.', 'bad'); return; } OPEN = new WeakSet(); const ne = { title: '', date: '', time: '', end: '', place: '', map: '', url: '', cta: '', note: '', badge: '', hidden: false }; P.events.push(ne); OPEN.add(ne); renderEvents(); changed(); const el = document.querySelector(`.item[data-e="${P.events.length - 1}"] [data-ev=title]`); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
   const eItem = t.closest('[data-e]');
   if (eItem) { const i = +eItem.dataset.e, x = P.events[i];
@@ -363,12 +409,14 @@ document.addEventListener('click', e => {
   if (t.id === 'logout' || t.id === 'logout2') { if (JSON.stringify(P) !== saved && !confirm('Ada perubahan yang belum disimpan. Tetap keluar?')) return; saved = JSON.stringify(P); tk.signOut(); return; }
   if (t.id === 'copy') { const u = SITE + '/' + uname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Tautan disalin: ' + u.replace(/^https?:\/\//, '')), () => prompt('Salin tautan ini:', u)); return; }
   if (t.id === 'save') { save(); return; }
+  if (t.id === 'expJson') { const d = JSON.parse(JSON.stringify(P)); ['uid', 'disabled', 'disabledReason', 'createdAt', 'updatedAt'].forEach(k => delete d[k]); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'tautanku-' + uname + '.json'; document.body.appendChild(a); a.click(); a.remove(); return; }
   if (t.id === 'del') { const v = prompt('Ini akan menghapus halaman dan akunmu secara permanen. Ketik username "' + uname + '" untuk konfirmasi:'); if (v !== uname) { if (v != null) toast('Username tidak cocok. Akun tidak dihapus.', 'bad'); return; } tk.deleteMine(me.uid, uname).then(() => { saved = JSON.stringify(P); location.replace('/'); }, x => toast(x.message, 'bad')); return; }
 });
 document.getElementById('mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#mtabs button').forEach(x => x.classList.toggle('on', x === b)); document.body.classList.toggle('m-pv', b.dataset.v === 'pv'); if (b.dataset.v === 'pv') sendPreview(); scrollTo(0, 0); });
 async function save() {
   const btn = $('save'); btn.disabled = true; btn.textContent = 'Menyimpan…';
   const clean = JSON.parse(JSON.stringify(P));
+  const size = new Blob([JSON.stringify(clean)]).size; if (size > 900000) { toast('Halaman terlalu besar (' + Math.round(size / 1024) + ' KB, maks. ±900 KB). Kurangi gambar produk yang diunggah.', 'bad'); btn.textContent = 'Simpan'; dirty(); return; }
   try { await tk.saveProfile(uname, clean); saved = JSON.stringify(P); toast('Tersimpan. Halamanmu sudah diperbarui.'); }
   catch (e) { toast(e.message || 'Gagal menyimpan', 'bad'); }
   btn.textContent = 'Simpan'; dirty();

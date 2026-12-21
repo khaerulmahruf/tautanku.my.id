@@ -79,6 +79,37 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
+    // Statistik kunjungan & klik per halaman: publik hanya bisa menambah hitungan
+    match /stats/{name} {
+      allow get: if resource == null || (signedIn() && (resource.data.uid == request.auth.uid || isAdmin()));
+      allow list: if isAdmin();
+      allow create: if request.resource.data.uid == get(/databases/$(db)/documents/profiles/$(name)).data.uid
+        && request.resource.data.keys().hasOnly(['uid', 'views', 'days', 'clicks'])
+        && request.resource.data.get('views', 1) == 1
+        && request.resource.data.get('days', {}).size() <= 1
+        && request.resource.data.get('clicks', {}).size() <= 1;
+      allow update: if request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'days', 'clicks'])
+        && request.resource.data.get('views', 0) >= resource.data.get('views', 0)
+        && request.resource.data.get('views', 0) <= resource.data.get('views', 0) + 1
+        && request.resource.data.get('days', {}).size() <= 400
+        && request.resource.data.get('clicks', {}).size() <= 120;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Laporan dari pengunjung: siapa pun bisa mengirim, hanya admin yang bisa membaca
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type', 'target', 'reason', 'note', 'contact', 'status', 'createdAt'])
+        && request.resource.data.type in ['profile', 'twibbon']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 60
+        && request.resource.data.reason in ['penipuan', 'judi', 'pornografi', 'kebencian', 'hak-cipta', 'spam', 'lainnya']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 120
+        && request.resource.data.status == 'baru'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Pengaturan platform (pengumuman, buka/tutup pendaftaran): dibaca semua, ditulis admin
     match /config/{doc} {
       allow read: if true;
@@ -101,10 +132,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Daftar admin: dibuat manual lewat Firebase Console (tidak bisa ditulis dari website)
+    // Daftar admin: admin yang sudah membuka kunci bisa menambah/mencabut admin lain (bukan dirinya sendiri)
     match /admins/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin() && request.resource.data.role == 'admin'
+        && request.resource.data.keys().hasOnly(['role', 'label', 'addedBy', 'addedAt']);
+      allow delete: if isAdmin() && uid != request.auth.uid;
+      allow update: if false;
     }
   }
 }

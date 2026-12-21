@@ -1,5 +1,5 @@
 /* tautanku · renderer profil publik (dipakai halaman profil & pratinjau dashboard) */
-import { esc, safeUrl } from './core.js';
+import { esc, safeUrl, clickKey, REPORT_REASONS } from './core.js';
 
 const P = {
   arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
@@ -25,14 +25,16 @@ const P = {
   leaf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>',
   store: '<path d="M4 9 5.5 4h13L20 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M4 9h16M9 20v-6h6v6"/>',
   rocket: '<path d="M12 15l-3-3c1.5-5 5-8 10-9-1 5-4 8.5-9 10zM9 12l-4 1 2-4h4M12 15l-1 4 4-2v-4"/>',
-  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  in: '<path d="M6.9 8.8H3.6V20h3.3zM5.3 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 13.5c0-3-1.6-4.9-4.2-4.9a3.6 3.6 0 0 0-3.2 1.8V8.8H9.8V20h3.3v-5.6c0-1.5.6-2.6 2-2.6s1.9 1.1 1.9 2.6V20h3.4z" fill="currentColor" stroke="none"/>'
 };
 export const AVATAR_ICONS = ['pin', 'play', 'mic', 'cam', 'code', 'music', 'store', 'leaf', 'rocket', 'star', 'heart', 'globe'];
 export function icon(n, sz) { return '<svg viewBox="0 0 24 24"' + (sz ? ` width="${sz}" height="${sz}"` : '') + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.link) + '</svg>'; }
 
+const imgUrl = u => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || '')) ? u : safeUrl(u);
 export function avatarHTML(av, title) {
   av = av || {}; const bg = /^#[0-9a-f]{6}$/i.test(av.bg) ? av.bg : '#1B2440', fg = /^#[0-9a-f]{6}$/i.test(av.fg) ? av.fg : '#FF8A2B';
-  const u = safeUrl(av.url);
+  const u = imgUrl(av.url);
   if (av.type === 'url' && u) return `<span class="ava" style="background:${bg}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></span>`;
   if (av.type === 'icon') return `<span class="ava" style="background:${bg};color:${fg}">${icon(av.icon || 'pin')}</span>`;
   const txt = String(av.text || title || '?').slice(0, 2);
@@ -52,6 +54,7 @@ const SOC = {
   instagram: ['Instagram', 'ig', v => /^https?:/i.test(v) ? v : 'https://instagram.com/' + v.replace(/^@/, '')],
   tiktok: ['TikTok', 'tt', v => /^https?:/i.test(v) ? v : 'https://www.tiktok.com/@' + v.replace(/^@/, '')],
   youtube: ['YouTube', 'play', v => /^https?:/i.test(v) ? v : 'https://youtube.com/@' + v.replace(/^@/, '')],
+  linkedin: ['LinkedIn', 'in', v => /^https?:/i.test(v) ? v : 'https://www.linkedin.com/in/' + v.replace(/^@/, '').replace(/^in\//, '')],
   whatsapp: ['WhatsApp', 'chat', v => /^https?:/i.test(v) ? v : 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '62')],
   email: ['Email', 'mail', v => 'mailto:' + v.replace(/^mailto:/, '')],
   website: ['Website', 'globe', v => v]
@@ -100,10 +103,10 @@ export function renderProfile(p, opt) {
   const by = g => links.filter(x => (x.group || 'utama') === g);
   let h = '', d = 0;
   const delay = () => ` style="animation-delay:${(d++) * 45}ms"`;
-  const ev = x => ` data-goatcounter-click="${esc(p.username)}-${esc(String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30))}"`;
+  const ev = x => ` data-tk="${esc(clickKey(x.label))}"`;
 
   // tile profil
-  const soc = Object.keys(SOC).map(k => { const v = String((p.socials || {})[k] || '').trim(); if (!v) return ''; const u = safeUrl(SOC[k][2](v)) || (k === 'email' ? 'mailto:' + v : ''); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOC[k][0]}">${icon(SOC[k][1])}</a>` : ''; }).join('');
+  const soc = Object.keys(SOC).map(k => { const v = String((p.socials || {})[k] || '').trim(); if (!v) return ''; const u = safeUrl(SOC[k][2](v)) || (k === 'email' ? 'mailto:' + v : ''); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener me" aria-label="${SOC[k][0]}" data-tk="k_soc_${k}">${icon(SOC[k][1])}</a>` : ''; }).join('');
   const title = esc(p.title || p.username).replace(/\.(\S)/, '<span class="d">.</span>$1');
   h += `<header class="t me"${delay()}><span class="glow"></span>${p.sticker ? `<span class="stk">${esc(p.sticker)}</span>` : ''}
     <div class="row">${avatarHTML(p.avatar, p.title || p.username)}<div><h1>${title}</h1><div class="hdl">${p.terminal !== false ? '<b>$</b> ls ~/' + esc(p.username) + '<span class="cur"></span>' : '@' + esc(p.username)}</div></div></div>
@@ -149,7 +152,7 @@ export function renderProfile(p, opt) {
   if (tws.length) {
     h += `</div><div class="sec"><b>//</b><h2>Twibbon</h2></div><div class="bento shop">`;
     tws.forEach(t => {
-      h += `<a class="t prod tw" href="${esc((opt.siteUrl || '') + '/twibbon/?id=' + encodeURIComponent(t.id))}"${delay()}><span class="img chk"><img src="${esc(t.frame)}" alt="" loading="lazy"></span><span class="body"><span class="tt">${esc(t.title || 'Twibbon')}</span><span class="shop">Pasang fotomu<span>${t.uses || 0}× dipakai</span></span></span></a>`;
+      h += `<a class="t prod tw" href="${esc((opt.siteUrl || '') + '/twibbon/?id=' + encodeURIComponent(t.id))}" data-tk="${esc(clickKey('twibbon ' + (t.title || t.id)))}"${delay()}><span class="img chk"><img src="${esc(t.frame)}" alt="" loading="lazy"></span><span class="body"><span class="tt">${esc(t.title || 'Twibbon')}</span><span class="shop">Pasang fotomu<span>${t.uses || 0}× dipakai</span></span></span></a>`;
     });
   }
   // rekomendasi
@@ -159,7 +162,7 @@ export function renderProfile(p, opt) {
     if (p.disclosure) h += `<p class="disc">${icon('info')}<span>${esc(p.disclosure)}</span></p>`;
     h += `<div class="bento shop">`;
     rec.forEach(x => {
-      const u = safeUrl(x.url), img = safeUrl(x.image), shop = x.shop || shopName(u);
+      const u = safeUrl(x.url), img = imgUrl(x.image), shop = x.shop || shopName(u);
       h += `<a class="t prod" href="${esc(u)}" target="_blank" rel="sponsored noopener"${ev(x)}${delay()}><span class="img">${x.badge ? `<span class="bd">${esc(x.badge)}</span>` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon(x.icon || 'bag')}</span><span class="body"><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}<span class="shop">Lihat produk<span>${esc(shop)}</span></span></span></a>`;
     });
   }
@@ -176,7 +179,7 @@ export function renderProfile(p, opt) {
 
   return `<div class="page"><div class="bar"><a class="brand" href="${esc(opt.siteUrl || '/')}"><span class="sq">t</span><span>tautanku<i>.</i></span></a><div class="act"><button class="ib" data-act="theme" aria-label="Ganti tema">${icon('moon')}</button><button class="ib" data-act="share" aria-label="Bagikan">${icon('share')}</button></div></div>
   <main><div class="bento top">${h}</div></main>
-  <footer class="foot">${p.disabled ? '<p style="color:#d33;margin-bottom:8px">Halaman ini sedang ditangguhkan dan tidak tampil untuk publik.</p>' : ''}<div>Dibuat dengan</div><a href="${esc(opt.siteUrl || '/')}"><b>$</b> tautanku<span style="color:var(--dim)"> · bikin punyamu gratis</span></a></footer></div>`;
+  <footer class="foot">${p.disabled ? '<p style="color:#d33;margin-bottom:8px">Halaman ini sedang ditangguhkan dan tidak tampil untuk publik.</p>' : ''}<div>Dibuat dengan</div><a href="${esc(opt.siteUrl || '/')}"><b>$</b> tautanku<span style="color:var(--dim)"> · bikin punyamu gratis</span></a>${opt.preview ? '' : '<div><button class="rep" data-act="report">⚑ Laporkan halaman ini</button></div>'}</footer></div>`;
 }
 
 export function wire(root, p, opt) {
@@ -191,10 +194,37 @@ export function wire(root, p, opt) {
     if (navigator.share) navigator.share({ title: p.title || p.username, url: u }).catch(() => {});
     else if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => opt.toast && opt.toast('Tautan disalin'));
   });
+  root.querySelectorAll('[data-act=report]').forEach(b => b.onclick = () => openReport({ type: 'profile', target: p.username, tk: opt.tk, toast: opt.toast }));
+  // statistik klik
+  if (opt.tk && !opt.preview) root.addEventListener('click', e => { const a = e.target.closest('a[data-tk]'); if (a) opt.tk.trackClick(p.username, p.uid, a.dataset.tk); });
   // QR asli (dimuat malas)
   const box = root.querySelector('[data-qr]');
   if (box && matchMedia('(min-width:1000px)').matches) {
     const draw = () => { try { const q = window.qrcode(0, 'M'); q.addData(box.dataset.qr); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { box.closest('.qr').style.display = 'none'; } };
     if (window.qrcode) draw(); else { const s = document.createElement('script'); s.src = '/assets/qrcode.js'; s.onload = draw; s.onerror = () => box.closest('.qr').style.display = 'none'; document.head.appendChild(s); }
   }
+}
+
+export function openReport(o) {
+  const old = document.getElementById('tkRep'); if (old) old.remove();
+  const last = +(localStorage.getItem('tk_rep_' + o.target) || 0);
+  const m = document.createElement('div'); m.id = 'tkRep'; m.className = 'rep-m';
+  m.innerHTML = `<form class="rep-c" role="dialog" aria-labelledby="repT"><h3 id="repT">Laporkan ${o.type === 'twibbon' ? 'twibbon' : 'halaman'} ini</h3>
+    <p>Laporan dikirim ke admin tautanku dan tidak terlihat oleh pemilik halaman.</p>
+    <label>Alasan<select name="r" required>${REPORT_REASONS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    <label>Keterangan (opsional)<textarea name="n" maxlength="500" rows="3" placeholder="Jelaskan singkat apa yang bermasalah"></textarea></label>
+    <label>Kontak kamu (opsional)<input name="c" maxlength="120" placeholder="Email/WA jika admin perlu menghubungi"></label>
+    <div class="rep-a"><button type="button" class="rep-x">Batal</button><button type="submit" class="rep-s">Kirim laporan</button></div><div class="rep-msg" role="alert"></div></form>`;
+  document.body.appendChild(m);
+  const f = m.querySelector('form'), close = () => m.remove();
+  m.addEventListener('click', e => { if (e.target === m) close(); }); m.querySelector('.rep-x').onclick = close;
+  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  f.onsubmit = async e => {
+    e.preventDefault(); const msg = f.querySelector('.rep-msg');
+    if (Date.now() - last < 10 * 60 * 1000) { msg.textContent = 'Kamu baru saja melaporkan ini. Coba lagi beberapa menit lagi.'; return; }
+    const btn = f.querySelector('.rep-s'); btn.disabled = true; btn.textContent = 'Mengirim…';
+    try { await o.tk.report({ type: o.type, target: String(o.target).slice(0, 60), reason: f.r.value, note: f.n.value.trim().slice(0, 500), contact: f.c.value.trim().slice(0, 120) }); localStorage.setItem('tk_rep_' + o.target, Date.now()); close(); o.toast && o.toast('Terima kasih, laporan sudah dikirim ke admin.'); }
+    catch (x) { msg.textContent = 'Gagal mengirim laporan. Coba lagi.'; btn.disabled = false; btn.textContent = 'Kirim laporan'; }
+  };
+  setTimeout(() => f.r.focus(), 30);
 }

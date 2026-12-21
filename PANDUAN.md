@@ -108,7 +108,8 @@ Di **mode demo**, kata sandi admin dibuat langsung di halaman `/admin/` saat per
   lokasi, simpan ke Google Calendar / kalender HP), dan **twibbon** (maks. 10 per pengguna; bingkai PNG
   transparan disimpan di Firestore maks. ~900 KB setelah dikompres otomatis; foto pengunjung diproses di
   perangkat mereka dan tidak diunggah).
-- **Admin** mengelola platform: tab **Pengguna** (statistik, cari, tangguhkan, aktifkan, hapus), tab **Twibbon** (sembunyikan/hapus), dan
+- **Admin** mengelola platform: tab **Pengguna** (statistik, kunjungan per halaman, cari, edit halaman pengguna, tangguhkan, aktifkan, hapus, ekspor CSV),
+  tab **Laporan** (laporan pengunjung), tab **Twibbon** (sembunyikan/hapus), tab **Admin** (tambah/cabut admin lewat username), dan
   tab **Pengaturan platform** (buka/tutup pendaftaran, pengumuman untuk semua pengguna, info teknis).
   Penutupan pendaftaran juga dijaga oleh `firestore.rules`, bukan hanya oleh tampilan.
 
