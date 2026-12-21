@@ -57,7 +57,7 @@ h1{font:700 clamp(28px,5vw,40px)/1 var(--head);letter-spacing:-.035em;margin-bot
 <script src="/assets/config.js"></script>
 <script type="module">
 import { getTK, esc, safeUrl, toast, demoBanner, adminHash, ADMIN_SESSION_HOURS } from '/assets/core.js';
-import { avatarHTML } from '/assets/profile.js';
+import { avatarHTML, icon } from '/assets/profile.js';
 const $ = id => document.getElementById(id), app = $('app');
 const tk = await getTK(); demoBanner(tk);
 let all = [], filter = 'all', qtxt = '', me, tab = 'users', site = {}, STATS = {}, REPORTS = [];
@@ -106,6 +106,151 @@ async function load() {
   all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); draw();
 }
 function bindTabs() { $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; draw(); } }; }
+/* ================= Pratinjau link (kartu saat dibagikan di WhatsApp, IG, dll.) ================= */
+const GHK = 'tk_gh_cfg';
+function ghCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem(GHK) || '{}'); } catch (e) {} let t = ''; try { t = sessionStorage.getItem('tk_gh_tok') || localStorage.getItem('tk_gh_tok') || ''; } catch (e) {} return Object.assign({ owner: 'khaerulmahruf', repo: 'tautanku.my.id', branch: 'main' }, c, { token: t }); }
+function ghSave(c, remember) { localStorage.setItem(GHK, JSON.stringify({ owner: c.owner, repo: c.repo, branch: c.branch })); try { sessionStorage.removeItem('tk_gh_tok'); localStorage.removeItem('tk_gh_tok'); (remember ? localStorage : sessionStorage).setItem('tk_gh_tok', c.token); } catch (e) {} }
+async function gh(method, path, body) {
+  const c = ghCfg(); if (!c.token) throw new Error('Isi token GitHub dulu.');
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}${method === 'GET' ? '?ref=' + encodeURIComponent(c.branch) : ''}`, { method, headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 404 && method === 'GET') return null;
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 401 ? 'Token GitHub tidak valid / kedaluwarsa.' : r.status === 403 || r.status === 404 ? 'Token tidak punya akses tulis ke repo ' + c.repo + '.' : (j.message || 'GitHub error ' + r.status)); }
+  return r.json();
+}
+async function ghPut(path, b64, msg) { const cur = await gh('GET', path); return gh('PUT', path, { message: msg, content: b64, branch: ghCfg().branch, sha: cur && cur.sha ? cur.sha : undefined }); }
+async function ghDel(path, msg) { const cur = await gh('GET', path); if (!cur || !cur.sha) return false; await gh('DELETE', path, { message: msg, sha: cur.sha, branch: ghCfg().branch }); return true; }
+const b64u = str => btoa(unescape(encodeURIComponent(str)));
+const blobB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(b); });
+function wrapText(x, text, maxW, maxLines) { const words = String(text || '').split(/\s+/), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; if (lines.length === maxLines) break; } else cur = t; } if (lines.length < maxLines && cur) lines.push(cur); if (lines.length === maxLines && words.join(' ') !== lines.join(' ')) { let l = lines[maxLines - 1]; while (x.measureText(l + '…').width > maxW && l.length) l = l.slice(0, -1); lines[maxLines - 1] = l.replace(/\s+$/, '') + '…'; } return lines; }
+function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const F = { h28: '600 28px "Space Grotesk", "Segoe UI", Roboto, Arial, sans-serif', h24: '600 24px "Space Grotesk", "Segoe UI", Roboto, Arial, sans-serif', h20: '600 20px "Space Grotesk", "Segoe UI", Roboto, Arial, sans-serif', b70: '700 76px "Space Grotesk", "Segoe UI", Roboto, Arial, sans-serif', p20: '400 20px Inter, "Segoe UI", Roboto, Arial, sans-serif', m18: '600 18px "JetBrains Mono", Consolas, "Courier New", monospace', m16: '700 16px "JetBrains Mono", Consolas, "Courier New", monospace' };
+function arrowDot(x, cx, cy, fg) { x.beginPath(); x.arc(cx, cy, 18, 0, 7); x.fillStyle = 'rgba(0,0,0,.08)'; x.fill(); x.strokeStyle = fg; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - 7, cy + 7); x.lineTo(cx + 7, cy - 7); x.moveTo(cx - 4, cy - 7); x.lineTo(cx + 7, cy - 7); x.lineTo(cx + 7, cy + 4); x.stroke(); }
+function upcoming(p) { const t = new Date(); t.setHours(0, 0, 0, 0); return (p.events || []).filter(e => !e.hidden && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && new Date(e.date + 'T00:00:00') >= t).sort((a, b) => a.date < b.date ? -1 : 1); }
+function ogMode(p) {
+  const rec = (p.links || []).filter(l => !l.hidden && l.label && l.url && l.group === 'rekomendasi'), main = (p.links || []).filter(l => !l.hidden && l.label && l.url && (l.group || 'utama') === 'utama');
+  const st = p.ogStyle || 'auto';
+  if (st === 'shop' && rec.length) return 'shop'; if (st === 'event' && upcoming(p).length) return 'event'; if (st === 'profile') return 'profile';
+  if (rec.length && (p.firstTab === 'shop' || rec.length >= main.length)) return 'shop';
+  if (upcoming(p).length && main.length < 3) return 'event';
+  return 'profile';
+}
+async function prodImg(src) { if (!src) return null; try { if (/^data:image\//.test(src)) return await loadImg(src); if (!/^https:\/\//.test(src)) return null; return await new Promise((res) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; setTimeout(() => res(null), 6000); }); } catch (e) { return null; } }
+async function ogShop(x, p, acc, ink) {
+  const rec = (p.links || []).filter(l => !l.hidden && l.label && l.url && l.group === 'rekomendasi');
+  const show = rec.slice(0, 4), cols = show.length === 1 ? 1 : 2, rows = show.length > 2 ? 2 : 1;
+  // label etalase
+  rr(x, 770, 40, 390, 56, 20); x.fillStyle = ink; x.fill(); x.fillStyle = '#F3EFE6'; x.font = F.h20; x.fillText(p.shopLabel || 'Etalase', 792, 76); x.font = F.m16; x.fillStyle = acc; const cnt = rec.length + ' produk'; x.fillText(cnt, 1138 - x.measureText(cnt).width, 75);
+  const gx = 770, gy = 112, gw = 390, gh = 382, gap = 14, cw = (gw - gap * (cols - 1)) / cols, ch = (gh - gap * (rows - 1)) / rows;
+  const pastel = ['#CFE0FF', '#FFD9BD', '#D7F36B', '#FFFDF8'];
+  for (let k = 0; k < show.length; k++) {
+    const it = show[k], X = gx + (k % cols) * (cw + gap), Y = gy + Math.floor(k / cols) * (ch + gap);
+    rr(x, X, Y, cw, ch, 24); x.fillStyle = '#FFFDF8'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(20,22,28,.08)'; x.stroke();
+    const ih = ch - (it.price ? 74 : 54); x.save(); rr(x, X, Y, cw, ch, 24); x.clip(); x.beginPath(); x.rect(X, Y, cw, ih); x.clip(); x.fillStyle = pastel[k % 4]; x.fillRect(X, Y, cw, ih);
+    const im = await prodImg(it.image);
+    if (im) { const s = Math.max(cw / im.width, ih / im.height), w = im.width * s, h = im.height * s; x.drawImage(im, X + (cw - w) / 2, Y + (ih - h) / 2, w, h); }
+    else { try { const svg = icon(it.icon || 'bag').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" ').replace(/currentColor/g, '#1B2440'); const ic = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)); const z = Math.min(64, ih * .45); x.globalAlpha = .55; x.drawImage(ic, X + cw / 2 - z / 2, Y + ih / 2 - z / 2, z, z); x.globalAlpha = 1; } catch (e) {} }
+    x.restore();
+    if (it.badge) { x.font = F.m16; const bw = x.measureText(it.badge).width + 20; rr(x, X + 12, Y + 12, bw, 30, 10); x.fillStyle = ink; x.fill(); x.fillStyle = '#F3EFE6'; x.fillText(it.badge, X + 22, Y + 33); }
+    x.fillStyle = ink; x.font = F.h20; x.fillText(wrapText(x, it.label, cw - 28, 1)[0], X + 14, Y + ih + 32);
+    if (it.price) { x.font = '700 22px "Space Grotesk", "Segoe UI", Arial, sans-serif'; x.fillStyle = acc === '#FFFDF8' ? ink : '#B4530A'; x.fillText(wrapText(x, it.price, cw - 28, 1)[0], X + 14, Y + ih + 60); }
+  }
+  if (rec.length > show.length) { const t = '+' + (rec.length - show.length) + ' lagi'; x.font = F.m16; const bw = x.measureText(t).width + 22; const lx = gx + gw - bw - 12, ly = gy + (rows - 1) * (ch + gap) + 12; rr(x, lx, ly, bw, 30, 10); x.fillStyle = acc; x.fill(); x.fillStyle = '#1A1206'; x.fillText(t, lx + 11, ly + 21); }
+}
+function ogEvent(x, p, acc, ink) {
+  const e = upcoming(p)[0], d = new Date(e.date + 'T00:00:00'), M = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'], H = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  rr(x, 770, 40, 390, 454, 32); x.fillStyle = '#FFFDF8'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(20,22,28,.08)'; x.stroke();
+  rr(x, 770, 40, 390, 64, 32); x.save(); x.clip(); x.fillStyle = acc; x.fillRect(770, 40, 390, 64); x.restore();
+  x.fillStyle = '#1A1206'; x.font = F.m16; x.fillText('AGENDA TERDEKAT', 800, 80);
+  x.fillStyle = ink; x.font = F.b70; x.fillText(String(d.getDate()), 800, 196); const dw = x.measureText(String(d.getDate())).width;
+  x.font = F.h24; x.fillText(M[d.getMonth()] + ' ' + d.getFullYear(), 818 + dw, 160); x.font = F.p20; x.fillStyle = '#5B6170'; x.fillText(H[d.getDay()] + (e.time ? ' · ' + e.time + ' WIB' : ''), 818 + dw, 192);
+  x.fillStyle = ink; x.font = F.h28; const tl = wrapText(x, e.title, 330, 3); tl.forEach((l, k) => x.fillText(l, 800, 256 + k * 36));
+  let y = 256 + tl.length * 36 + 14; if (e.place) { x.font = F.p20; x.fillStyle = '#5B6170'; wrapText(x, e.place, 330, 2).forEach((l, k) => x.fillText(l, 800, y + k * 28)); }
+  rr(x, 800, 418, 330, 54, 18); x.fillStyle = ink; x.fill(); x.fillStyle = '#F3EFE6'; x.font = F.h20; x.fillText(e.cta || 'Daftar sekarang', 822, 452); arrowDot(x, 1102, 445, '#F3EFE6');
+}
+async function ogCard(p) {
+  await Promise.all(['700 64px "Space Grotesk"', '600 26px "Space Grotesk"', '400 26px Inter', '600 24px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d');
+  const acc = /^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : '#FF8A2B', navy = '#1B2440', ink = '#14161C';
+  x.fillStyle = '#F3EFE6'; x.fillRect(0, 0, 1200, 630);
+  // panel profil
+  rr(x, 40, 40, 700, 550, 44); x.fillStyle = navy; x.fill();
+  x.save(); rr(x, 40, 40, 700, 550, 44); x.clip(); const g = x.createRadialGradient(700, 70, 10, 700, 70, 320); g.addColorStop(0, acc + 'AA'); g.addColorStop(1, acc + '00'); x.fillStyle = g; x.fillRect(380, 40, 360, 360); x.restore();
+  // avatar
+  const av = p.avatar || {}, abg = /^#[0-9a-f]{6}$/i.test(av.bg) ? av.bg : navy, afg = /^#[0-9a-f]{6}$/i.test(av.fg) ? av.fg : acc;
+  rr(x, 88, 88, 132, 132, 38); x.fillStyle = abg; x.fill(); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.12)'; x.stroke();
+  let drawn = false;
+  if (av.type === 'url' && /^data:image\//.test(av.url || '')) { try { const im = await loadImg(av.url); x.save(); rr(x, 88, 88, 132, 132, 38); x.clip(); x.drawImage(im, 88, 88, 132, 132); x.restore(); drawn = true; } catch (e) {} }
+  if (!drawn && av.type === 'icon') { try { const svg = icon(av.icon || 'pin').replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" style="color:${afg}" `).replace(/currentColor/g, afg); const im = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)); x.drawImage(im, 114, 114, 80, 80); drawn = true; } catch (e) {} }
+  if (!drawn) { x.fillStyle = afg; x.font = '700 60px "Space Grotesk", "Segoe UI", Roboto, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(av.text || p.title || p.username || '?').slice(0, 2).toUpperCase(), 154, 158); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
+  // nama + handle + bio
+  x.fillStyle = '#F4F1EA'; x.font = '700 64px "Space Grotesk", "Segoe UI", Roboto, Arial, sans-serif'; const nl = wrapText(x, p.title || p.username, 600, 2); nl.forEach((l, i) => x.fillText(l, 88, 310 + i * 70));
+  let y = 310 + (nl.length - 1) * 70 + 50; x.font = '600 24px "JetBrains Mono", Consolas, "Courier New", monospace'; x.fillStyle = acc; x.fillText('$ ls ~/' + p.username, 88, y);
+  y += 52; x.font = '400 26px Inter, "Segoe UI", Roboto, Arial, sans-serif'; x.fillStyle = 'rgba(244,241,234,.82)'; wrapText(x, p.bio || 'Semua tautan resmi ada di sini.', 600, nl.length > 1 ? 2 : 3).forEach((l, i) => x.fillText(l, 88, y + i * 38));
+  // kolom kanan: menyesuaikan isi halaman
+  const mode = ogMode(p);
+  if (mode === 'shop') await ogShop(x, p, acc, ink);
+  else if (mode === 'event') ogEvent(x, p, acc, ink);
+  else {
+    const items = []; if (p.cta && p.cta.label && p.cta.url) items.push([p.cta.label, acc, '#1A1206']);
+    (p.links || []).filter(l => !l.hidden && l.label && l.url && (l.group || 'utama') === 'utama').slice(0, 4 - items.length).forEach((l, i) => items.push([l.label, ['#CFE0FF', '#FFD9BD', '#D7F36B', '#FFFDF8'][i % 4], ink]));
+    if (!items.length) items.push(['Lihat semua tautan', acc, '#1A1206']);
+    const th = Math.min(118, (440 - (items.length - 1) * 16) / items.length);
+    items.forEach(([t, bg, fg], i) => { const Y = 40 + i * (th + 16); rr(x, 770, Y, 390, th, 28); x.fillStyle = bg; x.fill(); if (bg === '#FFFDF8') { x.lineWidth = 2; x.strokeStyle = 'rgba(20,22,28,.1)'; x.stroke(); }
+      x.fillStyle = fg; x.font = F.h28; const tl = wrapText(x, t, 300, 1)[0]; x.fillText(tl, 800, Y + th / 2 + 10); arrowDot(x, 1118, Y + th / 2, fg); });
+  }
+  // pita alamat
+  rr(x, 770, 510, 390, 80, 24); x.fillStyle = ink; x.fill(); x.font = '600 24px "JetBrains Mono", Consolas, "Courier New", monospace'; x.fillStyle = '#F3EFE6'; const u = 'tautanku.my.id/'; x.fillText(u, 796, 559); const uw = x.measureText(u).width; x.fillStyle = acc; x.fillText(wrapText(x, p.username, 360 - uw, 1)[0], 796 + uw, 559);
+  return c;
+}
+let BASE404 = null;
+async function pageHtml(p) {
+  if (!BASE404) BASE404 = await (await fetch('/404.html', { cache: 'no-store' })).text();
+  const site = location.origin, url = site + '/' + p.username + '/', img = site + '/og/' + p.username + '.png?v=' + Date.now();
+  const t = (p.title || p.username) + ' · tautanku', d = (p.bio || 'Semua tautan ' + (p.title || p.username) + ' dalam satu halaman.').slice(0, 200);
+  const E = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  let h = BASE404.replace(/<meta (property="og:[^"]+"|name="(description|twitter:[^"]+)")[^>]*>\s*/g, '').replace(/<title>[^<]*<\/title>/, `<title>${E(t)}</title>`);
+  h = h.replace('</title>', `</title>\n<meta name="description" content="${E(d)}">\n<link rel="canonical" href="${E(url)}">\n<meta property="og:type" content="profile">\n<meta property="og:site_name" content="tautanku">\n<meta property="og:url" content="${E(url)}">\n<meta property="og:title" content="${E(p.title || p.username)}">\n<meta property="og:description" content="${E(d)}">\n<meta property="og:image" content="${E(img)}">\n<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${E(p.title || p.username)}">\n<meta name="twitter:description" content="${E(d)}">\n<meta name="twitter:image" content="${E(img)}">`);
+  return h;
+}
+async function publishOg(p) {
+  const c = await ogCard(p); const png = await new Promise(r => c.toBlob(r, 'image/png'));
+  await ghPut('og/' + p.username + '.png', await blobB64(png), 'Pratinjau link @' + p.username);
+  await ghPut(p.username + '/index.html', b64u(await pageHtml(p)), 'Halaman pratinjau @' + p.username);
+}
+async function removeOg(name) { await ghDel(name + '/index.html', 'Hapus pratinjau @' + name); await ghDel('og/' + name + '.png', 'Hapus gambar pratinjau @' + name); }
+let OGLIST = null;
+async function drawOg(tabs) {
+  const c = ghCfg();
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}
+  <div class="card" style="padding:20px;max-width:860px;margin-bottom:16px">
+    <h2 style="font:700 18px var(--head);margin-bottom:6px">Kartu pratinjau saat link dibagikan</h2>
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">WhatsApp, Instagram, dan Facebook tidak menjalankan JavaScript, jadi tiap halaman perlu file pratinjau sendiri. Tombol <b>Terbitkan</b> membuat gambar kartu (nama, bio, tautan utama) dan halaman <code>/${'username'}/</code> lalu menyimpannya ke repo GitHub. Tampil sekitar 1–2 menit setelah diterbitkan.</p>
+    <div class="row2" style="grid-template-columns:1fr 1fr 110px;gap:10px"><label class="f" style="margin:0"><span>Username GitHub</span><input class="in" id="ghO" value="${esc(c.owner)}"></label><label class="f" style="margin:0"><span>Nama repo</span><input class="in" id="ghR" value="${esc(c.repo)}"></label><label class="f" style="margin:0"><span>Branch</span><input class="in" id="ghB" value="${esc(c.branch)}"></label></div>
+    <label class="f" style="margin-top:12px"><span>Token GitHub (Contents: Read and write untuk repo ini)</span><input class="in" id="ghT" type="password" value="${esc(c.token)}" placeholder="github_pat_…" autocomplete="off"></label>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="ghRem" ${localStorage.getItem('tk_gh_tok') ? 'checked' : ''}> Ingat di browser ini</label><button class="btn sm" id="ghSave">Simpan</button><button class="btn sm a" id="ogAll">Terbitkan semua (${all.filter(p => !p.disabled).length})</button><span class="muted" id="ogProg" style="font-size:13px"></span></div>
+  </div>
+  <div class="list" id="ogList">${all.map(p => `<div class="row${p.disabled ? ' off' : ''}" data-og="${esc(p.username)}"><div class="av">${avatarHTML(p.avatar, p.title || p.username)}</div><div class="who"><b>${esc(p.title || p.username)}</b> <span class="meta">· kartu ${({ shop: 'etalase', event: 'acara', profile: 'profil' })[ogMode(p)]}</span><br><a href="/${esc(p.username)}/" target="_blank" rel="noopener">/${esc(p.username)}/</a><div class="meta" data-st>${p.disabled ? 'ditangguhkan · pratinjau tidak diterbitkan' : '…'}</div></div>
+    <div class="acts"><button class="btn sm" data-oa="see">Lihat kartu</button><button class="btn sm p" data-oa="pub" ${p.disabled ? 'disabled' : ''}>Terbitkan</button><button class="btn sm d" data-oa="del">Hapus</button></div><div class="links" data-prev></div></div>`).join('')}</div>`;
+  bindTabs();
+  const readCfg = () => ({ owner: $('ghO').value.trim(), repo: $('ghR').value.trim(), branch: $('ghB').value.trim() || 'main', token: $('ghT').value.trim() });
+  $('ghSave').onclick = () => { ghSave(readCfg(), $('ghRem').checked); toast('Pengaturan GitHub disimpan'); refreshOgStatus(); };
+  async function refreshOgStatus() {
+    if (!ghCfg().token) { app.querySelectorAll('[data-st]').forEach(e => { if (e.textContent === '…') e.textContent = 'isi token GitHub untuk melihat status'; }); return; }
+    try { const l = await gh('GET', 'og'); OGLIST = new Set((l || []).map(f => f.name.replace(/\.png$/, ''))); } catch (e) { OGLIST = null; toast(e.message, 'bad'); }
+    app.querySelectorAll('[data-og]').forEach(r => { const n = r.dataset.og, p = all.find(x => x.username === n), st = r.querySelector('[data-st]'); if (p.disabled) return; st.innerHTML = OGLIST ? (OGLIST.has(n) ? '✓ pratinjau sudah diterbitkan · terbitkan ulang setelah halaman diubah' : '<span style="color:var(--acc)">● belum diterbitkan</span>') : '—'; });
+  }
+  refreshOgStatus();
+  $('ogAll').onclick = async () => { ghSave(readCfg(), $('ghRem').checked); const L = all.filter(p => !p.disabled); for (let i = 0; i < L.length; i++) { $('ogProg').textContent = `Menerbitkan ${i + 1}/${L.length}: @${L[i].username}…`; try { await publishOg(L[i]); } catch (e) { toast('@' + L[i].username + ': ' + e.message, 'bad'); if (/token/i.test(e.message)) break; } } $('ogProg').textContent = 'Selesai.'; refreshOgStatus(); };
+  app.querySelectorAll('[data-oa]').forEach(b => b.onclick = async () => { const r = b.closest('[data-og]'), p = all.find(x => x.username === r.dataset.og), pv = r.querySelector('[data-prev]');
+    try {
+      if (b.dataset.oa === 'see') { const c2 = await ogCard(p); pv.innerHTML = ''; c2.style.cssText = 'width:100%;max-width:560px;border-radius:14px;display:block;border:1px solid var(--line)'; pv.appendChild(c2); r.classList.add('open'); return; }
+      ghSave(readCfg(), $('ghRem').checked); b.disabled = true; const t0 = b.textContent; b.textContent = '…';
+      if (b.dataset.oa === 'pub') { await publishOg(p); toast('Pratinjau @' + p.username + ' diterbitkan. Aktif ±1–2 menit.'); }
+      if (b.dataset.oa === 'del') { if (!confirm('Hapus file pratinjau @' + p.username + ' dari repo?')) { b.disabled = false; b.textContent = t0; return; } await removeOg(p.username); toast('Pratinjau dihapus'); }
+      b.disabled = false; b.textContent = t0; refreshOgStatus();
+    } catch (e) { toast(e.message || 'Gagal', 'bad'); b.disabled = false; b.textContent = b.dataset.oa === 'pub' ? 'Terbitkan' : 'Hapus'; } });
+}
 function exportCsv() {
   const cols = ['username', 'nama', 'email', 'tanggal_daftar', 'status', 'alasan_tangguh', 'jumlah_tautan', 'jumlah_acara', 'kunjungan', 'klik', 'alamat_halaman'];
   const q = v => { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -184,11 +329,12 @@ function draw() {
   const n = all.length, off = all.filter(p => p.disabled).length, nw = all.filter(p => (p.createdAt || 0) > week).length, lk = all.reduce((s, p) => s + (p.links || []).filter(x => !x.hidden).length, 0);
   let list = all.filter(p => filter === 'all' || (filter === 'off' ? p.disabled : !p.disabled));
   if (qtxt) list = list.filter(p => [p.username, p.title, p.email].join(' ').toLowerCase().includes(qtxt));
-  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['rep', 'Laporan' + (REPORTS.filter(r => r.status === 'baru').length ? ' (' + REPORTS.filter(r => r.status === 'baru').length + ')' : '')], ['tw', 'Twibbon'], ['adm', 'Admin'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg" id="tabs" style="margin-bottom:20px">${[['users', 'Pengguna'], ['rep', 'Laporan' + (REPORTS.filter(r => r.status === 'baru').length ? ' (' + REPORTS.filter(r => r.status === 'baru').length + ')' : '')], ['tw', 'Twibbon'], ['og', 'Pratinjau link'], ['adm', 'Admin'], ['site', 'Pengaturan platform']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (tab === 'site') { drawSite(tabs); return; }
   if (tab === 'tw') { drawTw(tabs); return; }
   if (tab === 'rep') { drawRep(tabs); return; }
   if (tab === 'adm') { drawAdm(tabs); return; }
+  if (tab === 'og') { drawOg(tabs); return; }
   app.innerHTML = `<h1>Panel admin</h1>${tabs}
   <div class="stats"><div class="stat"><b>${n}</b><span>Total halaman</span></div><div class="stat sky"><b>${nw}</b><span>Baru 7 hari terakhir</span></div><div class="stat peach"><b>${off}</b><span>Ditangguhkan</span></div><div class="stat lime"><b>${Object.values(STATS).reduce((a, x) => a + (x.views || 0), 0).toLocaleString('id-ID')}</b><span>Total kunjungan · ${lk} tautan aktif</span></div></div>
   <div class="tools"><input class="in" id="q" placeholder="Cari username, nama, atau email…" value="${esc(qtxt)}"><div class="seg" id="flt">${[['all', 'Semua'], ['on', 'Aktif'], ['off', 'Ditangguhkan']].map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('')}</div><button class="btn sm" id="rl">↻ Muat ulang</button><button class="btn sm" id="csv">⬇ Ekspor CSV</button></div>
@@ -212,9 +358,9 @@ app.addEventListener('click', async e => {
   const r = b.closest('.row'), name = r.dataset.u, p = all.find(x => x.username === name);
   if (b.dataset.a === 'links') { r.classList.toggle('open'); return; }
   try {
-    if (b.dataset.a === 'off') { const why = prompt('Alasan menangguhkan @' + name + ' (akan terlihat oleh pemilik halaman):', 'Melanggar ketentuan layanan'); if (why == null) return; await tk.adminSetDisabled(name, true, why.slice(0, 200)); toast('@' + name + ' ditangguhkan'); }
+    if (b.dataset.a === 'off') { const why = prompt('Alasan menangguhkan @' + name + ' (akan terlihat oleh pemilik halaman):', 'Melanggar ketentuan layanan'); if (why == null) return; await tk.adminSetDisabled(name, true, why.slice(0, 200)); toast('@' + name + ' ditangguhkan'); if (ghCfg().token) removeOg(name).catch(() => {}); }
     if (b.dataset.a === 'on') { await tk.adminSetDisabled(name, false); toast('@' + name + ' diaktifkan kembali'); }
-    if (b.dataset.a === 'del') { if (prompt('Hapus permanen halaman @' + name + '? Ketik username untuk konfirmasi:') !== name) return; await tk.adminDelete(name); toast('@' + name + ' dihapus'); }
+    if (b.dataset.a === 'del') { if (prompt('Hapus permanen halaman @' + name + '? Ketik username untuk konfirmasi:') !== name) return; await tk.adminDelete(name); toast('@' + name + ' dihapus'); if (ghCfg().token) removeOg(name).catch(() => {}); }
     await load();
   } catch (x) { toast(x.message || 'Gagal', 'bad'); }
 });

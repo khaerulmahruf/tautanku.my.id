@@ -31,6 +31,8 @@ a.t:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 18px 40px -22px
 a.t:active{transform:scale(.98)}
 .t.w{grid-column:span 2}
 .t.l{grid-column:span 2;grid-row:span 2}
+.t.tl{grid-row:span 2}
+.t.f{grid-column:1/-1}
 
 /* tile profil */
 .t.me{grid-column:span 2;padding:20px;min-height:0;background:var(--navy);color:#F4F1EA;border-color:transparent}
@@ -78,6 +80,7 @@ html[data-theme=dark] .t.c1 .nn,html[data-theme=dark] .t.c2 .nn,html[data-theme=
 .bd{position:absolute;left:14px;top:14px;font:700 10.5px var(--mono);padding:4px 8px;border-radius:8px;background:var(--ink);color:var(--bg);letter-spacing:.03em;transform:rotate(-3deg)}
 .t .ic+.bd,.t .bd~.ic{}
 .t.has-bd .ic{margin-left:auto;margin-right:0}
+.t.has-bd .go{display:none}
 
 /* produk (rekomendasi) */
 .t.prod{padding:0;min-height:0}
@@ -105,7 +108,7 @@ html[data-theme=dark] .t.c1 .nn,html[data-theme=dark] .t.c2 .nn,html[data-theme=
 
 /* marquee */
 .mq{grid-column:1/-1;overflow:hidden;border-radius:var(--r);background:var(--ink);color:var(--bg);padding:12px 0;font:700 15px var(--head);letter-spacing:-.01em;white-space:nowrap}
-.mq div{display:inline-block;animation:mq 26s linear infinite;padding-left:100%}
+.mq div{display:inline-block;animation:mqs var(--mqd,60s) linear infinite;will-change:transform}
 .mq span{margin:0 18px}.mq i{font-style:normal;color:var(--acc)}
 
 .foot{margin-top:22px;text-align:center;color:var(--dim);font-size:12.5px}
@@ -124,7 +127,8 @@ html[data-theme=dark] .t.c1 .nn,html[data-theme=dark] .t.c2 .nn,html[data-theme=
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes blink{50%{opacity:0}}
 @keyframes mq{to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){.t{animation:none}.mq div{animation:none;padding-left:0}.cur{animation:none}}
+@keyframes mqs{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.t{animation:none}.mq div{animation:none}.cur{animation:none}}
 
 /* tablet */
 @media (min-width:620px){
@@ -208,3 +212,28 @@ html[data-radius=sharp] .ev .dt,html[data-radius=sharp] .eact a{border-radius:3p
 .rep-a button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:600 14px var(--head);color:var(--ink);cursor:pointer}
 .rep-a .rep-s{background:#D63B3B;border-color:#D63B3B;color:#fff}
 .rep-msg{color:#D63B3B;font-size:13px;margin-top:8px;min-height:18px}
+
+/* ukuran Tinggi & Penuh */
+.t.tl .tt{font-size:clamp(17px,4.4vw,21px)}
+.t.f{min-height:110px}
+.t.f .tt{font-size:clamp(18px,4.6vw,24px)}
+/* tab Tautan / Etalase */
+.ptabs{position:sticky;top:8px;z-index:5;display:flex;gap:4px;padding:5px;margin:var(--gap,12px) 0;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:calc(var(--r) * .75 + 4px);box-shadow:var(--shadow)}
+.ptabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:12px 10px;border-radius:calc(var(--r) * .75);font:600 15px var(--head);color:var(--mut);cursor:pointer;transition:background .2s,color .2s}
+.ptabs button svg{width:16px;height:16px}
+.ptabs button i{font:600 11px var(--mono,monospace);font-style:normal;padding:2px 7px;border-radius:20px;background:var(--line);color:var(--ink)}
+.ptabs button.on{background:var(--ink);color:var(--bg)}
+.ptabs button.on i{background:var(--acc,#FF8A2B);color:#1A1206}
+.pane[hidden]{display:none}
+.pane .bento.top>.disc:first-child{margin-top:0}
+.sbar{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;margin:2px 0 12px}
+.sbar .sq{width:100%;padding:12px 16px;border-radius:calc(var(--r) * .6);border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px inherit;outline:none}
+.sbar .sq:focus{border-color:var(--acc,#FF8A2B)}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 14px;border-radius:30px;font:600 13px var(--head);cursor:pointer}
+.cats button i{font-style:normal;opacity:.55;margin-left:2px}
+.cats button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prod .pr{display:block;font:700 15px var(--head);color:var(--ink);margin-top:4px}
+.prod .pr s{font-weight:500;font-size:12px;color:var(--dim);margin-left:4px}
+.nores{grid-column:1/-1;text-align:center;color:var(--mut);padding:24px 0}

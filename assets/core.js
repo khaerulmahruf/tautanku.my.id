@@ -1,7 +1,7 @@
 /* tautanku · lapisan data (Firebase atau mode demo) */
 const CFG = window.TK_CONFIG || {};
 const FB_VER = '10.12.2';
-export const RESERVED = ['admin','masuk','daftar','login','logout','dashboard','assets','api','app','www','mail','help','bantuan','tentang','ketentuan','privasi','syarat','kontak','404','index','tautanku','binauf','bin-auf','root','support','official','settings','pengaturan','u','p','link','links'];
+export const RESERVED = ['alat','twibbon','og','t','admin','masuk','daftar','login','logout','dashboard','assets','api','app','www','mail','help','bantuan','tentang','ketentuan','privasi','syarat','kontak','404','index','tautanku','binauf','bin-auf','root','support','official','settings','pengaturan','u','p','link','links'];
 export const NAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
 export function rid() { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(8)); r.forEach(x => s += a[x % a.length]); return s; }

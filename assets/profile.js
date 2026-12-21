@@ -118,14 +118,16 @@ export function renderProfile(p, opt) {
   // QR (desktop)
   h += `<div class="t qr"${delay()}><span class="box" data-qr="${esc(url)}"></span><div><div class="tt">Buka di HP</div><div class="nn">Pindai untuk membuka ${esc(url.replace(/^https?:\/\//, ''))} di ponsel.</div></div></div>`;
   // marquee
-  if (p.marquee) h += `<div class="mq" aria-hidden="true"><div>${Array(4).fill(String(p.marquee).split(',').map(s => `<span>${esc(s.trim())}</span><i>✦</i>`).join('')).join('')}</div></div>`;
+  if (p.marquee) { const words = String(p.marquee).split(',').map(s => s.trim()).filter(Boolean), one = words.map(w => `<span>${esc(w)}</span><i>✦</i>`).join(''), len = words.join('').length + words.length * 4, reps = Math.max(2, Math.ceil(120 / Math.max(len, 1))); const block = Array(reps).fill(one).join(''); h += `<div class="mq" aria-hidden="true"><div style="--mqd:${Math.round(Math.max(36, len * reps * 0.42))}s">${block}${block}</div></div>`; }
 
+  const head = h; h = '';
+  const shopTab = !!p.shopTab && by('rekomendasi').length > 0;
   // tautan utama
   const colors = ['', 'c1', '', 'c2', '', 'c3'];
   const main = by('utama');
   if (main.length) {
     main.forEach((x, i) => {
-      const u = safeUrl(x.url), sz = x.size === 'l' ? ' l' : x.size === 'w' ? ' w' : '';
+      const u = safeUrl(x.url), sz = ({ l: ' l', w: ' w', t: ' tl', f: ' f' })[x.size] || '';
       const col = x.highlight ? ' hl' : x.color ? ' ' + ({ sky: 'c1', peach: 'c2', lime: 'c3', acc: 'ca', navy: 'cn', plain: '' }[x.color] ?? '') : ' ' + colors[i % colors.length];
       const bd = x.badge ? `<span class="bd">${esc(x.badge)}</span>` : '';
       h += `<a class="t${sz}${col}${bd ? ' has-bd' : ''}" href="${esc(u)}" target="_blank" rel="noopener"${ev(x)}${delay()}>${bd}<span class="ic">${icon(x.icon || autoIcon(u))}</span><span class="go">${icon('arrow')}</span><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}</a>`;
@@ -155,17 +157,24 @@ export function renderProfile(p, opt) {
       h += `<a class="t prod tw" href="${esc((opt.siteUrl || '') + '/twibbon/?id=' + encodeURIComponent(t.id))}" data-tk="${esc(clickKey('twibbon ' + (t.title || t.id)))}"${delay()}><span class="img chk"><img src="${esc(t.frame)}" alt="" loading="lazy"></span><span class="body"><span class="tt">${esc(t.title || 'Twibbon')}</span><span class="shop">Pasang fotomu<span>${t.uses || 0}× dipakai</span></span></span></a>`;
     });
   }
-  // rekomendasi
+  // rekomendasi / etalase
   const rec = by('rekomendasi');
+  let shopH = '';
   if (rec.length) {
-    h += `</div><div class="sec"><b>//</b><h2>Rekomendasi</h2></div>`;
-    if (p.disclosure) h += `<p class="disc">${icon('info')}<span>${esc(p.disclosure)}</span></p>`;
-    h += `<div class="bento shop">`;
+    const cats = [...new Set(rec.map(x => String(x.cat || '').trim()).filter(Boolean))];
+    if (!shopTab) shopH += `</div><div class="sec"><b>//</b><h2>${esc(p.shopLabel || 'Rekomendasi')}</h2></div>`;
+    else shopH += `</div>`;
+    if (p.disclosure) shopH += `<p class="disc">${icon('info')}<span>${esc(p.disclosure)}</span></p>`;
+    if (cats.length || rec.length >= 6) shopH += `<div class="sbar">${rec.length >= 6 ? `<input class="sq" type="search" placeholder="Cari produk…" aria-label="Cari produk" data-shopq>` : ''}${cats.length ? `<div class="cats" role="tablist"><button type="button" class="on" data-cat="">Semua <i>${rec.length}</i></button>${cats.map(c => `<button type="button" data-cat="${esc(c)}">${esc(c)} <i>${rec.filter(x => String(x.cat || '').trim() === c).length}</i></button>`).join('')}</div>` : ''}</div>`;
+    shopH += `<div class="bento shop">`;
     rec.forEach(x => {
       const u = safeUrl(x.url), img = imgUrl(x.image), shop = x.shop || shopName(u);
-      h += `<a class="t prod" href="${esc(u)}" target="_blank" rel="sponsored noopener"${ev(x)}${delay()}><span class="img">${x.badge ? `<span class="bd">${esc(x.badge)}</span>` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon(x.icon || 'bag')}</span><span class="body"><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}<span class="shop">Lihat produk<span>${esc(shop)}</span></span></span></a>`;
+      const price = String(x.price || '').trim(), was = String(x.was || '').trim();
+      shopH += `<a class="t prod" href="${esc(u)}" target="_blank" rel="sponsored noopener" data-pcat="${esc(String(x.cat || '').trim())}" data-pq="${esc((x.label + ' ' + (x.note || '') + ' ' + (x.cat || '')).toLowerCase())}"${ev(x)}${delay()}><span class="img">${x.badge ? `<span class="bd">${esc(x.badge)}</span>` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon(x.icon || 'bag')}</span><span class="body"><span class="tt">${esc(x.label)}</span>${x.note ? `<span class="nn">${esc(x.note)}</span>` : ''}${price ? `<span class="pr">${esc(price)}${was ? ` <s>${esc(was)}</s>` : ''}</span>` : ''}<span class="shop">${esc(x.cta || 'Lihat produk')}<span>${esc(shop)}</span></span></span></a>`;
     });
+    shopH += `<p class="nores" hidden>Tidak ada produk yang cocok.</p>`;
   }
+  if (!shopTab) h += shopH;
   // info
   const info = by('info');
   if (info.length) {
@@ -178,7 +187,7 @@ export function renderProfile(p, opt) {
   if (!links.length && !cu && !evs.length && !tws.length) h += `<div class="t w" style="min-height:0;align-items:center;justify-content:center;color:var(--mut)">${opt.preview ? 'Tambahkan tautan pertama Anda di panel kiri.' : 'Belum ada tautan.'}</div>`;
 
   return `<div class="page"><div class="bar"><a class="brand" href="${esc(opt.siteUrl || '/')}"><span class="sq">t</span><span>tautanku<i>.</i></span></a><div class="act"><button class="ib" data-act="theme" aria-label="Ganti tema">${icon('moon')}</button><button class="ib" data-act="share" aria-label="Bagikan">${icon('share')}</button></div></div>
-  <main><div class="bento top">${h}</div></main>
+  <main>${shopTab ? `<div class="bento top">${head}</div>${(() => { const sf = p.firstTab === 'shop', tL = `<button type="button" role="tab" class="${sf ? '' : 'on'}" data-pane="links">${icon('link', 16)} ${esc(p.linksLabel || 'Tautan')}</button>`, tS = `<button type="button" role="tab" class="${sf ? 'on' : ''}" data-pane="shop">${icon('bag', 16)} ${esc(p.shopLabel || 'Etalase')} <i>${by('rekomendasi').length}</i></button>`, pL = `<div class="pane" data-pn="links"${sf ? ' hidden' : ''}><div class="bento top">${h}</div></div>`, pS = `<div class="pane" data-pn="shop"${sf ? '' : ' hidden'}><div class="bento top">${shopH}</div></div>`; return `<nav class="ptabs" role="tablist">${sf ? tS + tL : tL + tS}</nav>${pL}${pS}`; })()}` : `<div class="bento top">${head}${h}</div>`}</main>
   <footer class="foot">${p.disabled ? '<p style="color:#d33;margin-bottom:8px">Halaman ini sedang ditangguhkan dan tidak tampil untuk publik.</p>' : ''}<div>Dibuat dengan</div><a href="${esc(opt.siteUrl || '/')}"><b>$</b> tautanku<span style="color:var(--dim)"> · bikin punyamu gratis</span></a>${opt.preview ? '' : '<div><button class="rep" data-act="report">⚑ Laporkan halaman ini</button></div>'}</footer></div>`;
 }
 
@@ -193,6 +202,19 @@ export function wire(root, p, opt) {
     const u = (opt.siteUrl || location.origin) + '/' + p.username;
     if (navigator.share) navigator.share({ title: p.title || p.username, url: u }).catch(() => {});
     else if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => opt.toast && opt.toast('Tautan disalin'));
+  });
+  // tab Tautan / Etalase
+  const tabs = root.querySelectorAll('.ptabs [data-pane]');
+  const showPane = (n, push) => { tabs.forEach(b => { const on = b.dataset.pane === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); root.querySelectorAll('[data-pn]').forEach(x => x.hidden = x.dataset.pn !== n); if (push && !opt.preview) try { history.replaceState(null, '', n === (p.firstTab === 'shop' ? 'links' : 'shop') ? (n === 'shop' ? '#etalase' : '#tautan') : location.pathname + location.search); } catch (e) {} };
+  tabs.forEach(b => b.onclick = () => showPane(b.dataset.pane, true));
+  if (tabs.length && /^#(etalase|shop|produk)$/i.test(location.hash)) showPane('shop');
+  else if (tabs.length && /^#(tautan|links)$/i.test(location.hash)) showPane('links');
+  // filter kategori & cari produk
+  root.querySelectorAll('.sbar').forEach(bar => {
+    const grid = bar.nextElementSibling; if (!grid) return; let cat = '', q = '';
+    const apply = () => { let n = 0; grid.querySelectorAll('.prod').forEach(a => { const ok = (!cat || a.dataset.pcat === cat) && (!q || a.dataset.pq.includes(q)); a.style.display = ok ? '' : 'none'; if (ok) n++; }); const nr = grid.querySelector('.nores'); if (nr) nr.hidden = n > 0; };
+    bar.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; bar.querySelectorAll('[data-cat]').forEach(x => x.classList.toggle('on', x === b)); apply(); });
+    const inp = bar.querySelector('[data-shopq]'); if (inp) inp.oninput = () => { q = inp.value.trim().toLowerCase(); apply(); };
   });
   root.querySelectorAll('[data-act=report]').forEach(b => b.onclick = () => openReport({ type: 'profile', target: p.username, tk: opt.tk, toast: opt.toast }));
   // statistik klik
