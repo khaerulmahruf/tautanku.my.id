@@ -48,6 +48,7 @@ function notFound(name) {
 }
 // mode pratinjau (dari dashboard, lewat iframe)
 if (/[?&]preview=1/.test(location.search)) {
+  const hs = document.createElement('style'); hs.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'; document.head.appendChild(hs);
   window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'tk-preview') return; show(e.data.profile, true, e.data.twibbons); });
   parent.postMessage({ type: 'tk-preview-ready' }, location.origin);
 } else {

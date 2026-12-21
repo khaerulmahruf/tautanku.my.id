@@ -111,7 +111,7 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
       <p class="hint" id="claimHint">Gratis. Daftar pakai <b>akun Google</b> atau email.</p>
     </div>
     <div class="phone" aria-label="Contoh halaman tautanku">
-      <span class="stk">↗ 1 tautan saja</span><span class="stk2 stk">dark & light ✦</span>
+      <span class="stk">↗ 1 tautan saja</span><span class="stk2 stk">🛍 tautan + etalase</span>
       <iframe id="demoFrame" src="/404.html?preview=1" title="Contoh halaman" loading="lazy" tabindex="-1"></iframe>
     </div>
   </header>
@@ -185,13 +185,42 @@ const inp = document.getElementById('claimIn'), hint = document.getElementById('
 inp.addEventListener('input', () => { inp.value = inp.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); const e = inp.value ? validUsername(inp.value) : ''; hint.innerHTML = e ? '<span style="color:var(--bad)">' + e + '</span>' : 'Gratis. Daftar pakai <b>akun Google</b> atau email.'; });
 document.getElementById('claim').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (v && validUsername(v)) { inp.focus(); return; } location.href = '/masuk/?daftar=1' + (v ? '&u=' + encodeURIComponent(v) : ''); };
 // contoh profil di mockup HP
+const evd = new Date(Date.now() + 12 * 864e5), ymd = evd.getFullYear() + '-' + String(evd.getMonth() + 1).padStart(2, '0') + '-' + String(evd.getDate()).padStart(2, '0');
 const sample = { username: 'timetoexplore', title: 'time to .explore', bio: 'Digital support: streaming, media sosial & konsultasi.', sticker: 'open for project ✦', theme: 'light', accent: '#FF8A2B', terminal: true,
   avatar: { type: 'icon', icon: 'pin', bg: '#FF8A2B', fg: '#1B2440' },
   socials: { instagram: '@timetoexplore', tiktok: '@timetoexplore', youtube: '@timetoexplore', whatsapp: '628000' },
-  cta: { label: 'Konsultasi via WhatsApp', url: 'https://wa.me/628000' }, disclosure: 'Sebagian tautan adalah tautan afiliasi.',
-  links: [{ label: 'Jasa live streaming', url: 'https://contoh.com', note: 'Multi-kamera & OBS', size: 'w', highlight: true, icon: 'play' }, { label: 'Media sosial', url: 'https://contoh.com', note: 'Konten & jadwal', icon: 'cam' }, { label: 'Konsultasi', url: 'https://contoh.com', badge: 'BARU', icon: 'rocket' }, { label: 'Mic clip-on', url: 'https://shopee.co.id', group: 'rekomendasi', badge: 'PROMO', icon: 'mic' }, { label: 'Ring light', url: 'https://tokopedia.com', group: 'rekomendasi', icon: 'star' }] };
+  marquee: 'Live streaming, Multi-kamera, Media sosial, Konsultasi',
+  cta: { label: 'Konsultasi via WhatsApp', url: 'https://wa.me/628000' },
+  shopTab: true, firstTab: 'links', shopLabel: 'Etalase', disclosure: 'Sebagian tautan adalah tautan afiliasi.',
+  events: [{ title: 'Kelas OBS untuk pemula', date: ymd, time: '19.00', place: 'Online · Zoom', url: 'https://contoh.com', cta: 'Daftar', badge: 'GRATIS' }],
+  links: [
+    { label: 'Jasa live streaming', url: 'https://contoh.com', note: 'Multi-kamera & OBS', size: 'w', highlight: true, icon: 'play' },
+    { label: 'Media sosial', url: 'https://contoh.com', note: 'Konten & jadwal', icon: 'cam', size: 't', color: 'lime' },
+    { label: 'Konsultasi', url: 'https://contoh.com', note: '30 menit', badge: 'BARU', icon: 'rocket' },
+    { label: 'Portofolio', url: 'https://contoh.com', note: 'Event & klien', icon: 'star', color: 'peach' },
+    { label: 'Mic clip-on wireless', url: 'https://shopee.co.id', group: 'rekomendasi', badge: 'PROMO', icon: 'mic', price: 'Rp189.000', was: 'Rp249.000', cat: 'Audio' },
+    { label: 'Ring light 26 cm', url: 'https://tokopedia.com', group: 'rekomendasi', icon: 'star', price: 'Rp99.000', cat: 'Lampu' },
+    { label: 'Tripod HP 1,7 m', url: 'https://shopee.co.id', group: 'rekomendasi', icon: 'cam', price: 'Rp75.000', cat: 'Aksesoris' },
+    { label: 'Capture card HDMI', url: 'https://tokopedia.com', group: 'rekomendasi', badge: 'LARIS', icon: 'play', price: 'Rp145.000', cat: 'Audio' }] };
 const fr = document.getElementById('demoFrame');
-window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tk-preview-ready' && e.source === fr.contentWindow) fr.contentWindow.postMessage({ type: 'tk-preview', profile: sample }, location.origin); });
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tk-preview-ready' && e.source === fr.contentWindow) { fr.contentWindow.postMessage({ type: 'tk-preview', profile: sample }, location.origin); startDemo(); } });
+// demo otomatis di mockup: gulir, buka Etalase, filter kategori, ganti tema
+let demoOn = false;
+function startDemo() {
+  if (demoOn || matchMedia('(prefers-reduced-motion: reduce)').matches) return; demoOn = true;
+  const ph = fr.closest('.phone'); let paused = false, step = 0, dark = false;
+  ph.addEventListener('pointerenter', () => paused = true); ph.addEventListener('pointerleave', () => paused = false);
+  const W = () => fr.contentWindow, D = () => fr.contentDocument, q = s => D() && D().querySelector(s);
+  const go = y => { try { W().scrollTo({ top: y, behavior: 'smooth' }); } catch (e) {} };
+  const steps = [
+    () => go(320), () => go(700),
+    () => { go(0); setTimeout(() => q('.ptabs [data-pane=shop]')?.click(), 450); },
+    () => q('.cats [data-cat=Audio]')?.click(), () => go(260),
+    () => { q('.cats [data-cat=""]')?.click(); go(0); },
+    () => { q('.ptabs [data-pane=links]')?.click(); dark = !dark; const b = q('[data-act=theme]'); if (b) b.click(); }
+  ];
+  setInterval(() => { if (paused || document.hidden || !q('.ptabs')) return; try { steps[step++ % steps.length](); } catch (e) {} }, 2600);
+}
 // status login
 const tk = await getTK(); demoBanner(tk);
 tk.getSite().then(st => { if (st.announceOn && st.announce) { const d = document.createElement('div'); d.className = 'annc'; d.textContent = '📣 ' + st.announce; document.body.prepend(d); } if (st.signupOpen === false) { document.getElementById('claimHint').innerHTML = '<b>Pendaftaran halaman baru sedang ditutup sementara.</b> Coba lagi nanti.'; } });
