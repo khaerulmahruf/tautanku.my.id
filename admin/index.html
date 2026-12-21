@@ -17,7 +17,8 @@
 .top .tag{background:var(--acc);color:#1A1206}
 .top .sp{flex:1}
 .top .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#F4F1EA}
-main.wrap{padding-top:26px;padding-bottom:60px}
+main.wrap{padding-top:26px;padding-bottom:60px;max-width:1480px}
+.top .wrap{max-width:1480px}
 h1{font:700 clamp(28px,5vw,40px)/1 var(--head);letter-spacing:-.035em;margin-bottom:18px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
 .stat{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
@@ -295,14 +296,17 @@ async function drawAdm(tabs) {
 async function drawTw(tabs) {
   app.innerHTML = `<h1>Panel admin</h1>${tabs}<div class="spin"></div>`; bindTabs();
   let L = []; try { L = await tk.adminListTwibbons(); } catch (e) { app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="msg bad">${esc(e.message)}</p>`; bindTabs(); return; }
-  L.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  app.innerHTML = `<h1>Panel admin</h1>${tabs}<p class="muted" style="margin:-6px 0 14px">${L.length} twibbon · ${L.reduce((s, t) => s + (t.uses || 0), 0)} kali dipakai</p>
+  const tsort = window.__twsort || 'uses'; L.sort((a, b) => tsort === 'uses' ? (b.uses || 0) - (a.uses || 0) : (b.createdAt || 0) - (a.createdAt || 0));
+  app.innerHTML = `<h1>Panel admin</h1>${tabs}<div class="tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-6px 0 14px"><span class="muted">${L.length} twibbon · ${L.reduce((s, t) => s + (t.uses || 0), 0)} kali dipakai · ${L.filter(t => t.featured).length} disorot · ${L.filter(t => !t.hidden && t.showcase !== false).length} boleh tampil di beranda</span><span style="flex:1"></span><div class="seg" id="twSort"><button type="button" data-v="uses" class="${tsort === 'uses' ? 'on' : ''}">Terbanyak dipakai</button><button type="button" data-v="new" class="${tsort === 'new' ? 'on' : ''}">Terbaru</button></div></div>
+  <p class="muted" style="font-size:13px;margin:-4px 0 14px">⭐ <b>Sorot</b> = selalu tampil paling depan di galeri campaign beranda (maks. 3). Twibbon yang pemiliknya mematikan "galeri beranda" tidak akan tampil walau disorot.</p>
   <div class="list">${L.length ? L.map(t => `<div class="row${t.hidden ? ' off' : ''}" data-tw="${esc(t.id)}"><div class="av" style="background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/10px 10px"><img src="${esc(t.frame)}" alt="" style="object-fit:contain"></div>
-    <div class="who"><b>${esc(t.title || 'Twibbon')}</b>${t.hidden ? '<span class="pill bad">disembunyikan</span>' : ''}<br><a href="/twibbon/?id=${esc(t.id)}" target="_blank" rel="noopener">/twibbon/?id=${esc(t.id)}</a><div class="meta">oleh @${esc(t.username)} · ${t.uses || 0}× dipakai · ${fmt(t.createdAt)}</div></div>
-    <div class="acts"><button class="btn sm" data-ta="${t.hidden ? 'show' : 'hide'}">${t.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button class="btn sm d" data-ta="del">Hapus</button></div></div>`).join('') : '<p class="muted">Belum ada twibbon.</p>'}</div>`;
+    <div class="who"><b>${esc(t.title || 'Twibbon')}</b>${t.featured ? '<span class="pill" style="background:var(--acc);color:#1A1206">⭐ disorot</span>' : ''}${t.hidden ? '<span class="pill bad">disembunyikan</span>' : ''}${t.showcase === false ? '<span class="pill">tidak di galeri (pilihan pemilik)</span>' : ''}<br><a href="/twibbon/?id=${esc(t.id)}" target="_blank" rel="noopener">/twibbon/?id=${esc(t.id)}</a><div class="meta">oleh @${esc(t.username)} · ${t.uses || 0}× dipakai · ${t.w && t.h ? t.w + '×' + t.h + ' · ' : ''}${fmt(t.createdAt)}</div></div>
+    <div class="acts"><button class="btn sm${t.featured ? ' p' : ''}" data-ta="${t.featured ? 'unfeat' : 'feat'}">${t.featured ? '⭐ Lepas sorotan' : '⭐ Sorot'}</button><button class="btn sm" data-ta="${t.hidden ? 'show' : 'hide'}">${t.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button class="btn sm d" data-ta="del">Hapus</button></div></div>`).join('') : '<p class="muted">Belum ada twibbon.</p>'}</div>`;
   bindTabs();
+  app.querySelectorAll('#twSort button').forEach(b => b.onclick = () => { window.__twsort = b.dataset.v; drawTw(document.getElementById('tabs').outerHTML); });
   app.querySelectorAll('[data-ta]').forEach(b => b.onclick = async () => { const id = b.closest('[data-tw]').dataset.tw; try {
     if (b.dataset.ta === 'del') { if (!confirm('Hapus twibbon ini secara permanen?')) return; await tk.deleteTwibbon(id); }
+    else if (b.dataset.ta === 'feat' || b.dataset.ta === 'unfeat') { if (b.dataset.ta === 'feat' && L.filter(t => t.featured).length >= 3) { toast('Maksimal 3 twibbon disorot. Lepas salah satu dulu.', 'bad'); return; } await tk.updateTwibbon(id, { featured: b.dataset.ta === 'feat' }); }
     else await tk.updateTwibbon(id, { hidden: b.dataset.ta === 'hide' });
     toast('Twibbon diperbarui'); drawTw(document.getElementById('tabs').outerHTML); } catch (x) { toast(x.message || 'Gagal', 'bad'); } });
 }
@@ -315,13 +319,22 @@ function drawSite(tabs) {
     <p class="muted" style="font-size:12.5px;margin:0 0 18px 27px">Matikan saat perawatan atau uji coba. Pengguna lama tetap bisa masuk dan mengedit halamannya.</p>
     <label class="f"><span>Pengumuman</span><textarea class="in" id="sAnn" maxlength="200" placeholder="Contoh: Fitur statistik klik segera hadir!">${esc(site.announce || '')}</textarea><small>Tampil di beranda dan dashboard semua pengguna. Maks. 200 karakter.</small></label>
     <label class="chk" style="margin-bottom:18px"><input type="checkbox" id="sAnnOn" ${site.announceOn ? 'checked' : ''}> Tampilkan pengumuman</label>
+    <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="sGal" ${site.galleryOn !== false ? 'checked' : ''}> Tampilkan galeri campaign twibbon di beranda</label>
+    <p class="muted" style="font-size:12.5px;margin:0 0 18px 27px">Kalau dimatikan, bagian campaign tetap ada tapi hanya menampilkan contoh brand tautanku. Atur twibbon yang disorot di tab Twibbon.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:6px 0 18px">
+    <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="sEvOn" ${site.heroEventOn ? 'checked' : ''}> Tampilkan acara unggulan di beranda</label>
+    <p class="muted" style="font-size:12.5px;margin:0 0 12px 27px">Muncul di kolom samping beranda (layar lebar) hanya selama tanggalnya belum lewat. Kosongkan kalau tidak ada.</p>
+    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f"><span>Nama acara</span><input class="in" id="sEvT" maxlength="70" value="${esc((site.heroEvent || {}).title || '')}" placeholder="Kelas OBS untuk pemula"></label><label class="f"><span>Tanggal</span><input class="in" id="sEvD" type="date" value="${esc((site.heroEvent || {}).date || '')}"></label>
+    <label class="f"><span>Jam (opsional)</span><input class="in" id="sEvJ" maxlength="12" value="${esc((site.heroEvent || {}).time || '')}" placeholder="19.00"></label><label class="f"><span>Tempat (opsional)</span><input class="in" id="sEvP" maxlength="60" value="${esc((site.heroEvent || {}).place || '')}" placeholder="Online · Zoom"></label></div>
+    <label class="f"><span>Tautan pendaftaran atau username penyelenggara</span><input class="in" id="sEvU" maxlength="300" value="${esc((site.heroEvent || {}).url || (site.heroEvent || {}).username || '')}" placeholder="https://… atau timetoexplore"></label>
     <button class="btn p" id="sSave">Simpan pengaturan</button>
     <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
     <h3 style="font:700 16px var(--head);margin-bottom:8px">Info teknis</h3>
     <p class="muted mono" style="font-size:12.5px;line-height:1.8">mode: ${tk.mode}${tk.mode === 'demo' ? ' (data hanya di browser ini)' : ''}<br>project: ${esc(((window.TK_CONFIG || {}).FIREBASE || {}).projectId || '-')}<br>halaman: ${all.length} · ditangguhkan: ${all.filter(p => p.disabled).length}<br>pengaturan terakhir diubah: ${site.updatedAt ? new Date(site.updatedAt).toLocaleString('id-ID') : '-'}</p>
   </div>`;
   bindTabs();
-  $('sSave').onclick = async () => { try { site = await tk.saveSite({ signupOpen: $('sOpen').checked, announce: $('sAnn').value.trim().slice(0, 200), announceOn: $('sAnnOn').checked }); site = await tk.getSite(); toast('Pengaturan platform disimpan'); drawSite(document.getElementById('tabs').outerHTML); } catch (e) { toast(e.message || 'Gagal', 'bad'); } };
+  $('sSave').onclick = async () => { try { const evU = $('sEvU').value.trim(), evOk = $('sEvT').value.trim() && $('sEvD').value; if ($('sEvOn').checked && !evOk) { toast('Isi nama dan tanggal acara unggulan dulu.', 'bad'); return; }
+    site = await tk.saveSite({ heroEventOn: $('sEvOn').checked && !!evOk, heroEvent: evOk ? { title: $('sEvT').value.trim().slice(0, 70), date: $('sEvD').value, time: $('sEvJ').value.trim().slice(0, 12), place: $('sEvP').value.trim().slice(0, 60), url: /^https?:\/\//.test(evU) ? evU.slice(0, 300) : '', username: /^https?:/.test(evU) ? '' : evU.replace(/^@/, '').toLowerCase().slice(0, 30) } : null, galleryOn: $('sGal').checked, signupOpen: $('sOpen').checked, announce: $('sAnn').value.trim().slice(0, 200), announceOn: $('sAnnOn').checked }); site = await tk.getSite(); toast('Pengaturan platform disimpan'); drawSite(document.getElementById('tabs').outerHTML); } catch (e) { toast(e.message || 'Gagal', 'bad'); } };
 }
 function fmt(t) { return t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; }
 function draw() {
@@ -348,7 +361,7 @@ function row(p) {
   return `<div class="row${p.disabled ? ' off' : ''}" data-u="${esc(p.username)}">
     <div class="av">${avatarHTML(p.avatar, p.title || p.username)}</div>
     <div class="who"><b>${esc(p.title || p.username)}</b>${p.disabled ? '<span class="pill bad">ditangguhkan</span>' : ''}${p.uid === me.uid ? '<span class="pill">kamu</span>' : ''}<br><a href="/${esc(p.username)}" target="_blank" rel="noopener">/${esc(p.username)}</a>
-      <div class="meta">${esc(p.email || '-')} · daftar ${fmt(p.createdAt)} · ${L.length} tautan · ${((STATS[p.username] || {}).views || 0).toLocaleString('id-ID')} kunjungan</div>${p.disabled && p.disabledReason ? `<div class="rs">Alasan: ${esc(p.disabledReason)}</div>` : ''}</div>
+      <div class="meta">${esc(p.email || '-')} · daftar ${fmt(p.createdAt)} · ${L.filter(x => (x.group || 'utama') !== 'rekomendasi').length} tautan${L.filter(x => x.group === 'rekomendasi').length ? ' · ' + L.filter(x => x.group === 'rekomendasi').length + ' produk' : ''}${(p.events || []).length ? ' · ' + p.events.length + ' agenda' : ''} · gaya ${({ bento: 'Modern', simple: 'Simpel', rows: 'Baris judul', industrial: 'Industrial', glass: 'Kaca' })[(p.style || {}).layout || 'bento'] || 'Modern'}${(p.style || {}).bg === 'image' ? ' + latar gambar' : ''} · ${((STATS[p.username] || {}).views || 0).toLocaleString('id-ID')} kunjungan</div>${p.disabled && p.disabledReason ? `<div class="rs">Alasan: ${esc(p.disabledReason)}</div>` : ''}</div>
     <div class="acts"><button class="btn sm" data-a="links">Tautan</button><a class="btn sm" href="/dashboard/?as=${encodeURIComponent(p.username)}">Edit</a>${p.disabled ? '<button class="btn sm" data-a="on">Aktifkan</button>' : `<button class="btn sm" data-a="off" ${p.uid === me.uid ? 'disabled' : ''}>Tangguhkan</button>`}<button class="btn sm d" data-a="del" ${p.uid === me.uid ? 'disabled' : ''}>Hapus</button></div>
     <div class="links">${L.length ? L.map(x => `<div><span>${esc(x.group || 'utama')}${x.hidden ? ' · disembunyikan' : ''}</span><b>${esc(x.label || '-')}</b>${safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.url)}</a>` : `<span>${esc(x.url || '')}</span>`}</div>`).join('') : '<span>Belum ada tautan.</span>'}</div>
   </div>`;

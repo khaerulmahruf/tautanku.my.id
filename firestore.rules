@@ -67,11 +67,13 @@ service cloud.firestore {
         && request.resource.data.id == id
         && request.resource.data.username == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.username
         && request.resource.data.frame is string && request.resource.data.frame.size() < 950000
-        && request.resource.data.uses == 0;
+        && request.resource.data.uses == 0
+        && request.resource.data.get('featured', false) == false;
       allow update: if (signedIn() && resource.data.uid == request.auth.uid
           && request.resource.data.uid == resource.data.uid
           && request.resource.data.username == resource.data.username
           && request.resource.data.uses == resource.data.uses
+          && request.resource.data.get('featured', false) == resource.data.get('featured', false)
           && request.resource.data.frame is string && request.resource.data.frame.size() < 950000)
         || isAdmin()
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
