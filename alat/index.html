@@ -3,9 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kompres & konversi gambar gratis · tautanku</title>
-<meta name="description" content="Kompres foto, ubah format JPG/PNG/WebP, dan gabungkan gambar jadi PDF. Gratis, tanpa daftar, file diproses di perangkatmu.">
-<meta property="og:image" content="/assets/og.png">
+<title>Kompres & ubah file gratis · tautanku</title>
+<meta name="description" content="Kompres foto tanpa turun kualitas, atur target ukuran, ubah JPG/PNG/WebP/ICO, gambar ke PDF, dan ZIP berkata sandi. Diproses di perangkatmu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tautanku">
+<link rel="canonical" href="https://tautanku.my.id/alat/">
+<meta property="og:url" content="https://tautanku.my.id/alat/">
+<meta property="og:title" content="Kompres & ubah file gratis · tautanku">
+<meta property="og:description" content="Kompres foto tanpa turun kualitas, atur target ukuran, ubah JPG/PNG/WebP/ICO, gambar ke PDF, dan ZIP berkata sandi. Diproses di perangkatmu.">
+<meta property="og:image" content="https://tautanku.my.id/assets/og-alat.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alat kompres dan ubah file tautanku">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kompres & ubah file gratis · tautanku">
+<meta name="twitter:description" content="Kompres foto tanpa turun kualitas, atur target ukuran, ubah JPG/PNG/WebP/ICO, gambar ke PDF, dan ZIP berkata sandi. Diproses di perangkatmu.">
+<meta name="twitter:image" content="https://tautanku.my.id/assets/og-alat.jpg">
 <meta name="theme-color" content="#F3EFE6">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +58,18 @@
 .lbl{font:600 12.5px var(--head);color:var(--mut);margin:14px 0 7px;display:flex;justify-content:space-between}
 .lbl b{color:var(--ink);font-family:var(--mono)}
 input[type=range]{width:100%;accent-color:var(--acc)}
+.qrow{display:flex;gap:10px;align-items:center}.qrow input[type=range]{flex:1}
+.nbox{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;flex:none}
+.nbox input{width:64px;border:0;background:none;padding:8px 4px 8px 10px;font:600 14px var(--mono);color:var(--ink);outline:none;-moz-appearance:textfield}
+.nbox input::-webkit-outer-spin-button,.nbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.nbox span{padding:0 10px 0 2px;font:600 12.5px var(--mono);color:var(--dim)}
+.nbox select{border:0;border-left:1px solid var(--line);background:var(--card2);padding:8px;font:600 13px var(--head);color:var(--ink);outline:none}
+.nbox:focus-within{border-color:var(--acc)}
+.wrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pw{display:flex;gap:6px}.pw input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font:500 15px var(--body);color:var(--ink);outline:none}.pw input:focus{border-color:var(--acc)}
+.pw button{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;cursor:pointer}
+.meter{height:6px;border-radius:6px;background:var(--card2);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.chk2{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:10px;cursor:pointer}.chk2 input{width:17px;height:17px;accent-color:var(--ink)}
 .list{display:grid;gap:8px;margin-top:14px}
 .it{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .it img{width:52px;height:52px;border-radius:11px;object-fit:cover;background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/10px 10px;flex:none}
@@ -66,6 +93,7 @@ details p{color:var(--mut);margin-top:8px}
 .prog div{height:100%;width:0;background:var(--acc);transition:width .2s}
 footer.ft{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
 @media (min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 340px}.opts{position:sticky;top:20px}}
+@media (max-width:899px){.opts{order:-1}}
 @media (max-width:560px){.modes{grid-template-columns:1fr}.mode{display:flex;gap:12px;align-items:center}.mode b{margin-top:0}}
 </style>
 </head>
@@ -96,6 +124,8 @@ footer.ft{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;pad
     <details><summary>Apakah fotoku diunggah ke server?</summary><p>Tidak. Pemrosesan dilakukan oleh browser di perangkatmu. File tidak pernah meninggalkan HP/komputermu.</p></details>
     <details><summary>Apa bedanya tiga tingkat kompres?</summary><p><b>Tanpa turun kualitas</b> tidak mengubah satu piksel pun: membuang metadata (EXIF, thumbnail, catatan editor), menyusun ulang PNG dengan palet warna bila memungkinkan, dan mengubah BMP jadi PNG. Hematnya biasanya 5–60%, tergantung file. <b>Kualitas tinggi</b> menyimpan ulang di 92% sehingga beda tidak terlihat mata (kemiripan biasanya di atas 99%). <b>Seimbang</b> memberi file paling kecil untuk WhatsApp dan web. Ketuk gambar hasil untuk membandingkan sebelum dan sesudah.</p></details>
     <details><summary>File apa saja yang bisa dikompres?</summary><p>Gambar: JPG, PNG, WebP, BMP, GIF (GIF bergerak dibiarkan utuh). Teks dan kode: SVG, JSON, CSS, HTML, XML, CSV, TXT, dirampingkan dengan membuang komentar dan spasi berlebih tanpa mengubah isinya. Untuk dokumen lain (Word, Excel, PDF, dll.), pakai <b>Bungkus ZIP</b>.</p></details>
+    <details><summary>Bisa atur ukuran hasil sendiri?</summary><p>Bisa. Pilih <b>Target ukuran</b> lalu ketik angka, misalnya 200 KB atau 1 MB. Batas ini berlaku untuk semua gambar di daftar. Kami mencari kualitas setinggi mungkin yang masih muat, dan kalau gambarnya sudah bisa muat tanpa disimpan ulang, kualitasnya tidak disentuh sama sekali. Di Ubah format dan Gambar ke PDF juga ada kolom <b>Batasi ukuran</b>. Kualitas dan lebar gambar juga bisa diketik langsung.</p></details>
+    <details><summary>Seberapa aman ZIP berkata sandi?</summary><p><b>AES-256</b> adalah enkripsi kuat yang juga dipakai 7-Zip dan WinRAR. Buka dengan 7-Zip / WinRAR di Windows, Keka di Mac, atau ZArchiver di Android. <b>Standar</b> bisa dibuka langsung di Windows Explorer tanpa aplikasi tambahan, tapi mudah dibobol, jadi jangan dipakai untuk data penting. Kata sandi tidak dikirim ke mana pun dan tidak bisa kami pulihkan kalau lupa.</p></details>
     <details><summary>Kenapa PNG hasil kompres masih besar?</summary><p>PNG adalah format tanpa kehilangan kualitas, jadi ruang untuk memperkecilnya terbatas. Untuk hasil paling kecil, pilih keluaran WebP (tetap mendukung latar transparan) atau JPG (untuk foto tanpa transparansi).</p></details>
     <details><summary>Apakah data lokasi (EXIF) di foto ikut hilang?</summary><p>Ya. Gambar hasil proses dibuat ulang tanpa metadata, sehingga informasi seperti lokasi GPS dan merek kamera tidak ikut terbawa. Ini lebih aman saat membagikan foto.</p></details>
     <details><summary>Format apa yang belum didukung?</summary><p>Foto HEIC dari iPhone hanya bisa dibuka di Safari. Kompres isi PDF, video, dan audio belum tersedia karena terlalu berat untuk diproses di browser HP.</p></details>
@@ -108,7 +138,8 @@ import { toast, esc } from '/assets/core.js';
 const $ = id => document.getElementById(id);
 $('yr').textContent = new Date().getFullYear();
 const MAX_FILES = 30, MAX_SIZE = 25 * 1024 * 1024;
-const S = { mode: 'compress', level: 'lossless', q: 75, maxw: 0, cfmt: 'same', vfmt: 'image/jpeg', bg: '#ffffff', page: 'a4', margin: 1 };
+const S = { mode: 'compress', level: 'lossless', q: 75, maxw: 0, cfmt: 'same', vfmt: 'image/jpeg', bg: '#ffffff', page: 'a4', margin: 1, target: 200, tunit: 'KB', limit: '', pw: '', zipm: 'aes' };
+const targetBytes = v => (+v > 0 ? +v * (S.tunit === 'MB' ? 1048576 : 1024) : 0);
 let items = []; // {id,file,kind,url,w,h,out?:{blob,url,name,w,h,sim,note}}
 const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/x-icon': 'ico' };
@@ -122,7 +153,7 @@ function kindOf(f) {
   if (TEXT_EXT.includes(e) || /^text\//.test(f.type) || f.type === 'application/json') return 'text';
   return 'other';
 }
-const LEVELS = [['lossless', 'Tanpa turun kualitas', 'Piksel identik. Buang metadata & susun ulang file.'], ['hq', 'Kualitas tinggi', 'Simpan ulang 92%. Beda tidak terlihat mata.'], ['balanced', 'Seimbang', 'Paling kecil untuk WhatsApp & web.'], ['custom', 'Atur sendiri', 'Pilih kualitas & lebar sendiri.']];
+const LEVELS = [['lossless', 'Tanpa turun kualitas', 'Piksel identik. Buang metadata & susun ulang file.'], ['hq', 'Kualitas tinggi', 'Simpan ulang 92%. Beda tidak terlihat mata.'], ['target', 'Target ukuran', 'Ketik ukuran maksimal, misalnya 200 KB atau 1 MB.'], ['balanced', 'Seimbang', 'Paling kecil untuk WhatsApp & web.'], ['custom', 'Atur sendiri', 'Ketik kualitas & lebar sendiri.']];
 
 function dropHint() {
   const m = S.mode;
@@ -132,32 +163,44 @@ function dropHint() {
 }
 function opts() {
   const seg = (k, list) => `<div class="seg" data-k="${k}">${list.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(S[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  const W = [[0, 'Asli'], [2560, '2560'], [1920, '1920'], [1280, '1280'], [1080, '1080'], [720, '720']];
+  const W = [[0, 'Asli'], [1920, '1920'], [1280, '1280'], [1080, '1080'], [720, '720']];
+  const qctl = (min, max) => `<div class="lbl">Kualitas</div><div class="qrow"><input type="range" min="${min}" max="${max}" step="1" value="${S.q}" id="q"><label class="nbox"><input type="number" id="qn" min="${min}" max="${max}" value="${S.q}" inputmode="numeric"><span>%</span></label></div>`;
+  const wctl = () => `<div class="lbl">Lebar maksimal</div><div class="wrow">${seg('maxw', W)}<label class="nbox"><input type="number" id="wn" min="16" max="10000" placeholder="lain" value="${W.some(([v]) => v === S.maxw) ? '' : S.maxw}" inputmode="numeric"><span>px</span></label></div>`;
+  const tctl = (key, label, ph) => `<div class="lbl">${label}</div><label class="nbox"><input type="number" id="tn" data-key="${key}" min="1" step="any" value="${S[key]}" placeholder="${ph || ''}" inputmode="decimal"><select id="tu"><option ${S.tunit === 'KB' ? 'selected' : ''}>KB</option><option ${S.tunit === 'MB' ? 'selected' : ''}>MB</option></select></label>`;
   let h = '';
   if (S.mode === 'compress') {
     h = `<h3>Tingkat kompres</h3><div class="lv" id="lv">${LEVELS.map(([k, t, d]) => `<button type="button" data-lv="${k}" class="${S.level === k ? 'on' : ''}"><b>${t}${k === 'lossless' ? ' ✓' : ''}</b><span>${d}</span></button>`).join('')}</div>`;
-    if (S.level === 'custom') h += `<div class="lbl">Kualitas <b id="qv">${S.q}%</b></div><input type="range" min="30" max="95" step="5" value="${S.q}" id="q"><div class="lbl" style="margin-top:4px"><span>file lebih kecil</span><span>kualitas lebih tinggi</span></div><div class="lbl">Lebar maksimal (px)</div>${seg('maxw', W)}`;
+    if (S.level === 'custom') h += qctl(10, 100) + `<div class="lbl" style="margin-top:4px"><span>file lebih kecil</span><span>kualitas lebih tinggi</span></div>` + wctl();
+    if (S.level === 'target') h += tctl('target', 'Ukuran maksimal per file', '200') + `<p class="note">🎯 Berlaku untuk semua gambar di daftar. Kualitas dicari setinggi mungkin yang masih muat; kalau perlu, ukuran piksel ikut diperkecil.</p>` + wctl();
     if (S.level !== 'lossless') h += `<div class="lbl">Format hasil gambar</div>${seg('cfmt', [['same', 'Sama'], ['auto', 'Terkecil'], ...(webpOK ? [['image/webp', 'WebP']] : []), ['image/jpeg', 'JPG']])}`;
     h += `<p class="note">💡 ${S.level === 'lossless' ? 'Ukuran, warna, dan ketajaman tetap sama persis. Cocok untuk desain, logo, dan arsip.' : 'Ketuk gambar hasil untuk membandingkan sebelum & sesudah. Angka kemiripan dihitung dari isi gambar.'}</p><p class="note">📝 SVG, JSON, CSS, HTML, XML dirampingkan tanpa mengubah isinya.</p>`;
   }
   if (S.mode === 'convert') h = `<h3>Ubah ke format</h3>${seg('vfmt', [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ...(webpOK ? [['image/webp', 'WebP']] : []), ['image/x-icon', 'ICO']])}
-    ${S.vfmt === 'image/x-icon' ? '<p class="note">🧩 Ikon .ico berisi ukuran 16, 32, 48, dan 64 px. Gambar dipotong persegi dari tengah. Cocok untuk favicon website.</p>' : `<div class="lbl">Kualitas (JPG/WebP) <b id="qv">${S.q}%</b></div><input type="range" min="30" max="100" step="5" value="${S.q}" id="q">
+    ${S.vfmt === 'image/x-icon' ? '<p class="note">🧩 Ikon .ico berisi ukuran 16, 32, 48, dan 64 px. Gambar dipotong persegi dari tengah. Cocok untuk favicon website.</p>' : `${S.vfmt === 'image/png' ? '' : qctl(10, 100) + tctl('limit', 'Batasi ukuran file (opsional)', 'kosong = bebas')}
     <div class="lbl">Warna latar untuk area transparan (JPG)</div><div style="display:flex;gap:8px;align-items:center"><input type="color" id="bg" value="${S.bg}" style="width:42px;height:36px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card)"><span class="muted" style="font-size:13px">JPG tidak mendukung transparan</span></div>
-    <div class="lbl">Lebar maksimal (px)</div>${seg('maxw', W)}`}`;
+    ${wctl()}`}`;
   if (S.mode === 'pdf') h = `<h3>Pengaturan PDF</h3>
     <div class="lbl">Ukuran halaman</div>${seg('page', [['a4', 'A4'], ['letter', 'Letter'], ['img', 'Sesuai gambar']])}
     <div class="lbl">Margin</div>${seg('margin', [[0, 'Tanpa'], [1, 'Kecil'], [2, 'Besar']])}
-    <div class="lbl">Kualitas gambar <b id="qv">${S.q}%</b></div><input type="range" min="40" max="95" step="5" value="${S.q}" id="q">
+    ${qctl(20, 100)}${tctl('limit', 'Batasi ukuran PDF (opsional)', 'kosong = bebas')}
     <p class="note">📑 Urutan halaman mengikuti daftar. Pakai tombol ↑ ↓ untuk mengatur. Orientasi tiap halaman (tegak/mendatar) mengikuti gambarnya.</p>`;
   if (S.mode === 'zip') h = `<h3>Bungkus jadi ZIP</h3><p class="muted" style="font-size:13.5px">Semua file digabung jadi satu .zip dengan kompresi maksimal. Isi file tidak berubah sama sekali.</p>
+    <div class="lbl">Kata sandi (opsional)</div><div class="pw"><input type="password" id="zpw" value="${esc(S.pw)}" placeholder="kosongkan jika tanpa sandi" autocomplete="new-password"><button type="button" id="zeye" aria-label="Lihat kata sandi">👁</button></div><div class="meter"><i id="zmt"></i></div><small class="muted" id="zms" style="font-size:12px"></small>
+    <div class="lbl">Jenis enkripsi</div>${seg('zipm', [['aes', 'AES-256 (kuat)'], ['zipcrypto', 'Standar']])}
+    <p class="note" id="znote">${S.zipm === 'aes' ? '🔐 Buka dengan 7-Zip / WinRAR (Windows), Keka / The Unarchiver (Mac), atau ZArchiver (Android).' : '⚠️ Bisa dibuka langsung di Windows Explorer & Mac, tapi enkripsi standar mudah dibobol. Jangan untuk data penting.'}</p>
     <p class="note">💡 Dokumen teks, Excel/CSV, kode, dan BMP biasanya menyusut banyak. JPG, MP4, PDF, dan DOCX sudah terkompres dari sananya, jadi hanya digabung tanpa diperas lagi supaya cepat.</p>`;
   h += `<p class="note">🔒 Diproses di perangkatmu. ${S.mode === 'zip' ? 'Tidak ada yang diunggah.' : 'Metadata lokasi (EXIF) otomatis dihapus.'}</p>`;
   $('opts').innerHTML = h;
-  const q = $('q'); if (q) q.oninput = e => { S.q = +e.target.value; $('qv').textContent = S.q + '%'; stale(); };
+  const q = $('q'), qn = $('qn'); if (q) q.oninput = e => { S.q = +e.target.value; if (qn) qn.value = S.q; stale(); };
+  if (qn) qn.oninput = () => { const v = Math.round(+qn.value); if (v >= +qn.min && v <= +qn.max) { S.q = v; if (q) q.value = v; stale(); } }; if (qn) qn.onblur = () => { qn.value = S.q; };
+  const wn = $('wn'); if (wn) wn.oninput = () => { const v = Math.round(+wn.value); S.maxw = v >= 16 ? v : 0; wn.parentNode.previousElementSibling.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.maxw)); stale(); };
+  const tn = $('tn'), tu = $('tu'); if (tn) tn.oninput = () => { S[tn.dataset.key] = tn.value === '' ? '' : Math.max(0, +tn.value); stale(); }; if (tu) tu.onchange = () => { S.tunit = tu.value; stale(); };
+  const zpw = $('zpw'); if (zpw) { const meter = () => { const v = zpw.value; let sc = 0; if (v.length >= 8) sc++; if (v.length >= 12) sc++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) sc++; if (/\d/.test(v)) sc++; if (/[^\w]/.test(v)) sc++; const m = $('zmt'), t = $('zms'); m.style.width = v ? Math.max(15, sc * 20) + '%' : '0'; m.style.background = sc < 2 ? 'var(--bad)' : sc < 4 ? '#E8A33B' : 'var(--ok)'; t.textContent = !v ? 'Tanpa sandi: siapa pun bisa membuka.' : sc < 2 ? 'Lemah. Pakai minimal 8 karakter campur angka & simbol.' : sc < 4 ? 'Cukup.' : 'Kuat.'; if (v && S.zipm === 'zipcrypto' && /[^\x20-\x7e]/.test(v)) t.textContent += ' Untuk enkripsi Standar, pakai huruf/angka biasa tanpa emoji atau huruf khusus.'; };
+    zpw.oninput = () => { S.pw = zpw.value; meter(); stale(); $('run').textContent = S.pw ? 'Buat ZIP berkata sandi' : 'Buat ZIP'; }; meter(); $('zeye').onclick = () => { zpw.type = zpw.type === 'password' ? 'text' : 'password'; }; }
   const bg = $('bg'); if (bg) bg.oninput = e => { S.bg = e.target.value; stale(); };
-  $('opts').querySelectorAll('[data-k] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; S[k] = isNaN(+b.dataset.v) || b.dataset.v === '' ? b.dataset.v : +b.dataset.v; if (k === 'vfmt') { opts(); stale(); return; } b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); stale(); });
+  $('opts').querySelectorAll('[data-k] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; S[k] = isNaN(+b.dataset.v) || b.dataset.v === '' ? b.dataset.v : +b.dataset.v; if (k === 'vfmt' || k === 'zipm') { opts(); stale(); return; } if (k === 'maxw') { const wn2 = $('wn'); if (wn2) wn2.value = ''; } b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); stale(); });
   $('opts').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.level = b.dataset.lv; if (S.level !== 'custom') S.maxw = 0; opts(); stale(); });
-  $('run').textContent = { pdf: 'Buat PDF', convert: 'Ubah format', zip: 'Buat ZIP', compress: 'Kompres' }[S.mode];
+  $('run').textContent = { pdf: 'Buat PDF', convert: 'Ubah format', zip: S.pw ? 'Buat ZIP berkata sandi' : 'Buat ZIP', compress: 'Kompres' }[S.mode];
   dropHint();
 }
 function stale() { items.forEach(i => { if (i.out) URL.revokeObjectURL(i.out.url); i.out = null; }); if (pdfOut) URL.revokeObjectURL(pdfOut.url); pdfOut = null; draw(); }
@@ -170,7 +213,7 @@ function draw() {
     const th = it.kind === 'img' ? `<img src="${it.url}" alt=""${o && o.cmp ? ' class="cmp" data-cmp title="Bandingkan sebelum & sesudah"' : ''}>` : `<span class="fi">${esc(ext(it.file.name) || 'file')}</span>`;
     return `<div class="it" data-id="${it.id}">${th}<div class="t"><b>${esc(o ? o.name : it.file.name)}</b><span>${fmtSize(it.file.size)}${it.w ? ' · ' + it.w + '×' + it.h : ''}${o ? ` → ${fmtSize(o.blob.size)}${o.w && (o.w !== it.w || o.h !== it.h) ? ' · ' + o.w + '×' + o.h : ''} <em class="${diff < 0 ? 'up' : ''}">${diff >= 0 ? '−' + diff : '+' + (-diff)}%</em>` : ''}</span>${o && o.note ? `<span><i>${esc(o.note)}</i></span>` : ''}</div>
     <div class="x">${S.mode === 'pdf' ? `<button data-a="up" ${k ? '' : 'disabled'} aria-label="Naik">↑</button><button data-a="down" ${k < items.length - 1 ? '' : 'disabled'} aria-label="Turun">↓</button>` : ''}${o ? `<a class="dl" href="${o.url}" download="${esc(o.name)}" aria-label="Unduh">⬇</a>` : ''}<button data-a="rm" aria-label="Hapus">✕</button></div></div>`;
-  }).join('') + (pdfOut ? `<div class="it">${S.mode === 'pdf' && items[0] ? `<img src="${items[0].url}" alt="">` : '<span class="fi">zip</span>'}<div class="t"><b>${esc(pdfOut.name)}</b><span>${S.mode === 'pdf' ? items.length + ' halaman · ' + fmtSize(pdfOut.blob.size) : items.length + ' file · ' + fmtSize(items.reduce((s, i) => s + i.file.size, 0)) + ' → ' + fmtSize(pdfOut.blob.size)}</span></div><div class="x"><a class="dl" href="${pdfOut.url}" download="${esc(pdfOut.name)}" aria-label="Unduh">⬇</a></div></div>` : '');
+  }).join('') + (pdfOut ? `<div class="it">${S.mode === 'pdf' && items[0] ? `<img src="${items[0].url}" alt="">` : '<span class="fi">zip</span>'}<div class="t"><b>${esc(pdfOut.name)}</b><span>${S.mode === 'pdf' ? items.length + ' halaman · ' + fmtSize(pdfOut.blob.size) : items.length + ' file · ' + fmtSize(items.reduce((s, i) => s + i.file.size, 0)) + ' → ' + fmtSize(pdfOut.blob.size)}</span>${pdfOut.note ? `<span><i>${esc(pdfOut.note)}</i></span>` : ''}</div><div class="x"><a class="dl" href="${pdfOut.url}" download="${esc(pdfOut.name)}" aria-label="Unduh">⬇</a></div></div>` : '');
   const done = items.filter(i => i.out);
   const a = items.reduce((s, i) => s + i.file.size, 0), b = done.reduce((s, i) => s + i.out.blob.size, 0);
   $('sum').textContent = done.length ? `${fmtSize(a)} → ${fmtSize(b)} (hemat ${Math.max(0, Math.round((1 - b / a) * 100))}%)` : items.length + ' file · ' + fmtSize(a);
@@ -338,6 +381,9 @@ async function processOne(it) {
   if (/gif/.test(f.type) || ext(f.name) === 'gif') { if (gifAnimated(await u8(f))) return { blob: f, url: URL.createObjectURL(f), name: f.name, note: 'GIF bergerak dibiarkan utuh supaya animasinya tetap jalan.' }; }
   if (S.mode === 'compress' && S.level === 'lossless') return await lossless(it);
   const img = await load(f);
+  const tb = S.mode === 'compress' ? (S.level === 'target' ? targetBytes(S.target) : 0) : (S.mode === 'convert' && S.vfmt !== 'image/png' ? targetBytes(S.limit) : 0);
+  if (S.mode === 'compress' && S.level === 'target' && !tb) throw new Error('Isi target ukuran dulu.');
+  if (tb) return await toTarget(it, img, tb);
   const LV = { hq: [92, 0], balanced: [78, 1920], custom: [S.q, S.maxw] }[S.level] || [S.q, S.maxw];
   const q = (S.mode === 'compress' ? LV[0] : S.q) / 100, maxw = S.mode === 'compress' ? LV[1] : S.maxw;
   const srcType = ['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ? f.type : 'image/png';
@@ -359,6 +405,38 @@ async function processOne(it) {
   if (!note && best.blob !== f) { const sim = await similarity(img, best.blob); if (sim != null) note = sim >= 99.95 ? 'Identik dengan aslinya' : 'Kemiripan ' + sim.toFixed(1).replace('.', ',') + '%'; }
   out.note = note; return out;
 }
+/* ---------- target ukuran: cari kualitas tertinggi yang muat ---------- */
+async function fitBlob(img, type, maxBytes, maxw, bg) {
+  let w = Math.min(img.width, maxw || img.width), best = null, tries = 0;
+  while (tries++ < 7) {
+    const c = canvasFor(img, w, bg); let lo = 0.3, hi = 0.97, ok = null;
+    const top = await toBlob(c, type, hi); if (top.size <= maxBytes) ok = { blob: top, q: hi };
+    else { for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2, b = await toBlob(c, type, m); if (b.size <= maxBytes) { ok = { blob: b, q: m }; lo = m; } else hi = m; } }
+    if (ok) return { blob: ok.blob, w: c.width, h: c.height, q: ok.q, hit: true };
+    const low = await toBlob(c, type, 0.3); if (!best || low.size < best.blob.size) best = { blob: low, w: c.width, h: c.height, q: 0.3, hit: false };
+    const nw = Math.floor(w * Math.sqrt(maxBytes / low.size) * 0.92); if (nw < 48 || nw >= w) break; w = nw;
+  }
+  return best;
+}
+async function toTarget(it, img, tb) {
+  const f = it.file, name0 = base(f.name);
+  if (S.mode === 'compress' && (S.cfmt === 'same' || S.cfmt === 'auto')) { const r = await lossless(it); if (r.blob.size <= tb) { r.note = (f.size <= tb ? 'Sudah di bawah target. ' : 'Muat tanpa menurunkan kualitas. ') + (r.blob !== f ? 'Piksel 100% sama.' : 'File asli dipertahankan.'); return r; } URL.revokeObjectURL(r.url); }
+  let type = S.mode === 'convert' ? S.vfmt : S.cfmt === 'same' || S.cfmt === 'auto' ? (f.type === 'image/webp' ? 'image/webp' : f.type === 'image/jpeg' ? 'image/jpeg' : 'auto') : S.cfmt;
+  let note = '';
+  if (type === 'auto') { // PNG/BMP/GIF tidak punya pengaturan kualitas → WebP (tetap transparan) atau JPG
+    type = webpOK ? 'image/webp' : 'image/jpeg'; note = 'Diubah ke ' + EXT[type].toUpperCase() + ' supaya bisa mencapai target. ';
+    if (S.cfmt === 'auto' && webpOK) { const a = await fitBlob(img, 'image/webp', tb, S.maxw), b = await fitBlob(img, 'image/jpeg', tb, S.maxw, '#ffffff'); const r = (a.hit && (!b.hit || a.q >= b.q - 0.05)) || (!b.hit && a.blob.size <= b.blob.size) ? [a, 'image/webp'] : [b, 'image/jpeg']; return done(r[0], r[1], ''); }
+  }
+  if (type === 'image/webp' && !webpOK) type = 'image/jpeg';
+  const r = await fitBlob(img, type, tb, S.maxw, type === 'image/jpeg' ? (S.mode === 'convert' ? S.bg : '#ffffff') : null);
+  return done(r, type, note);
+  async function done(r, type, note) {
+    const px = r.w !== img.width ? ` Lebar diperkecil ke ${r.w}px.` : '';
+    let msg = r.hit ? `${note}Kualitas ${Math.round(r.q * 100)}%.${px}` : `${note}Tidak bisa mencapai ${S.mode === 'compress' ? S.target : S.limit} ${S.tunit} tanpa merusak gambar; ini hasil terkecil yang wajar.${px}`;
+    const sim = await similarity(img, r.blob); if (sim != null) msg += ' Kemiripan ' + sim.toFixed(1).replace('.', ',') + '%.';
+    return { blob: r.blob, url: URL.createObjectURL(r.blob), name: name0 + (S.mode === 'compress' ? '-kecil' : '') + '.' + EXT[type], w: r.w, h: r.h, cmp: true, note: msg };
+  }
+}
 async function lossless(it) {
   const f = it.file, d = await u8(f), name0 = base(f.name), e = ext(f.name); let cands = [], note = '';
   const t = f.type || '';
@@ -375,7 +453,8 @@ async function lossless(it) {
   return { blob: best[0], url: URL.createObjectURL(best[0]), name: name0 + '-kecil.' + best[1], w: it.w, h: it.h, note: best[2] + ' Kualitas 100% sama.' };
 }
 /* ---- PDF sederhana: setiap gambar jadi satu halaman (JPEG/DCTDecode) ---- */
-async function makePdf() {
+async function makePdf(q, maxDim) {
+  q = q || S.q / 100; maxDim = maxDim || 2000;
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const push = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
   const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); if (Array.isArray(body)) body.forEach(push); else push(body); push('\nendobj\n'); };
@@ -384,7 +463,7 @@ async function makePdf() {
   const n = items.length, kids = []; let id = 3;
   for (let i = 0; i < n; i++) {
     const img = await load(items[i].file);
-    const c = canvasFor(img, 2000, '#ffffff'); const jb = new Uint8Array(await (await toBlob(c, 'image/jpeg', S.q / 100)).arrayBuffer());
+    const c = canvasFor(img, Math.round(maxDim * Math.min(1, img.width / Math.max(img.width, img.height))) || maxDim, '#ffffff'); const jb = new Uint8Array(await (await toBlob(c, 'image/jpeg', q)).arrayBuffer());
     let pw, ph;
     if (S.page === 'img') { pw = c.width * 0.75 + M * 2; ph = c.height * 0.75 + M * 2; }
     else { [pw, ph] = PAGES[S.page]; if (c.width > c.height) [pw, ph] = [ph, pw]; }
@@ -405,7 +484,23 @@ async function makePdf() {
 }
 
 const NOSQUEEZE = /^(jpe?g|png|gif|webp|avif|heic|mp4|mov|mkv|webm|mp3|aac|m4a|ogg|zip|rar|7z|gz|pdf|docx|xlsx|pptx|apk)$/;
+async function makePdfLimited() {
+  const tb = targetBytes(S.limit); if (!tb) return { blob: await makePdf(), note: '' };
+  let first = await makePdf(); if (first.size <= tb) return { blob: first, note: '' };
+  let best = first, dims = [2000, 1600, 1280, 1000, 800];
+  for (const d of dims) { let lo = 0.25, hi = S.q / 100, ok = null;
+    for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2, b = await makePdf(m, d); if (b.size < best.size) best = b; if (b.size <= tb) { ok = b; lo = m; } else hi = m; }
+    if (ok) return { blob: ok, note: '' };
+  }
+  return { blob: best, note: 'Tidak bisa mencapai ' + S.limit + ' ' + S.tunit + '; ini hasil terkecil yang masih terbaca.' };
+}
 async function makeZip() {
+  if (S.pw) {
+    if (S.pw.length < 4) throw new Error('Kata sandi minimal 4 karakter.');
+    const { buildZip } = await import('/assets/zipcrypt.js'), used = {}, files = [];
+    for (const i of items) { let n = i.file.name; if (used[n]) n = base(n) + '-' + (++used[n]) + (ext(n) ? '.' + ext(n) : ''); else used[n] = 1; files.push({ name: n, data: new Uint8Array(await i.file.arrayBuffer()), date: i.file.lastModified }); }
+    return buildZip(files, { password: S.pw, method: S.zipm, onProgress: p => setProg(p * .999) });
+  }
   const z = new JSZip(), used = {};
   items.forEach(i => { let n = i.file.name; if (used[n]) n = base(n) + '-' + (++used[n]) + (ext(n) ? '.' + ext(n) : ''); else used[n] = 1; z.file(n, i.file, { compression: NOSQUEEZE.test(ext(n)) ? 'STORE' : 'DEFLATE', compressionOptions: { level: 9 }, date: new Date(i.file.lastModified || Date.now()) }); });
   return z.generateAsync({ type: 'blob', mimeType: 'application/zip' }, m => setProg(m.percent / 100 * .999));
@@ -415,11 +510,12 @@ $('run').onclick = async () => {
   if (!items.length) return; const b = $('run'); b.disabled = true; const t0 = b.textContent; b.textContent = 'Memproses…';
   try {
     if (S.mode === 'pdf' || S.mode === 'zip') { if (pdfOut) URL.revokeObjectURL(pdfOut.url);
-      const blob = S.mode === 'pdf' ? await makePdf() : await makeZip();
-      pdfOut = { blob, url: URL.createObjectURL(blob), name: S.mode === 'pdf' ? (items.length === 1 ? base(items[0].file.name) : 'gabungan-' + items.length + '-gambar') + '.pdf' : (items.length === 1 ? base(items[0].file.name) : 'tautanku-' + items.length + '-file') + '.zip' };
+      let blob, note = '';
+      if (S.mode === 'pdf') ({ blob, note } = await makePdfLimited()); else blob = await makeZip();
+      pdfOut = { blob, note: S.mode === 'zip' && S.pw ? (S.zipm === 'aes' ? '🔒 AES-256' : '🔒 enkripsi standar') : note, url: URL.createObjectURL(blob), name: S.mode === 'pdf' ? (items.length === 1 ? base(items[0].file.name) : 'gabungan-' + items.length + '-gambar') + '.pdf' : (items.length === 1 ? base(items[0].file.name) : 'tautanku-' + items.length + '-file') + '.zip' };
       toast(S.mode === 'pdf' ? 'PDF siap diunduh' : 'ZIP siap diunduh'); }
-    else { let bad = 0; for (let i = 0; i < items.length; i++) { if (items[i].out) URL.revokeObjectURL(items[i].out.url); try { items[i].out = await processOne(items[i]); } catch (e) { console.error(e); bad++; } setProg((i + 1) / items.length); draw(); } toast(bad ? bad + ' file gagal diproses.' : 'Selesai! Klik ⬇ untuk mengunduh.', bad ? 'bad' : ''); }
-  } catch (e) { console.error(e); toast('Ada file yang gagal diproses.', 'bad'); }
+    else { let bad = 0; for (let i = 0; i < items.length; i++) { if (items[i].out) URL.revokeObjectURL(items[i].out.url); try { items[i].out = await processOne(items[i]); } catch (e) { console.error(e); bad++; if (/target/.test(e.message || '')) { toast(e.message, 'bad'); break; } } setProg((i + 1) / items.length); draw(); } toast(bad ? bad + ' file gagal diproses.' : 'Selesai! Klik ⬇ untuk mengunduh.', bad ? 'bad' : ''); }
+  } catch (e) { console.error(e); toast(e && e.message && !/^[A-Z][a-z]+Error/.test(e.message) && e.message.length < 80 ? e.message : 'Ada file yang gagal diproses.', 'bad'); }
   setProg(1); b.disabled = false; b.textContent = t0; draw();
 };
 $('zip').onclick = async () => {
