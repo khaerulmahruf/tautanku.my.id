@@ -9,10 +9,12 @@
    ============================================================ */
 window.TK_CONFIG = {
   FIREBASE: {
-    // apiKey: "AIza...",
-    // authDomain: "tautanku-xxxx.firebaseapp.com",
-    // projectId: "tautanku-xxxx",
-    // appId: "1:123:web:abc"
+    apiKey: "AIzaSyAcNT3T1ytBndC5I8bi4D57VsrcTXlLTjA",
+    authDomain: "tautankumyid.firebaseapp.com",
+    projectId: "tautankumyid",
+    storageBucket: "tautankumyid.firebasestorage.app",
+    messagingSenderId: "448329404072",
+    appId: "1:448329404072:web:638b624b1300857939bc9d"
   },
   SITE_NAME: "tautanku",
   SITE_URL: "https://tautanku.my.id",

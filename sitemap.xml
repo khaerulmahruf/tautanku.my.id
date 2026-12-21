@@ -2,4 +2,5 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tautanku.my.id/</loc><priority>1.0</priority></url>
   <url><loc>https://tautanku.my.id/ketentuan/</loc><priority>0.3</priority></url>
+  <url><loc>https://tautanku.my.id/alat/</loc><priority>0.7</priority></url>
 </urlset>

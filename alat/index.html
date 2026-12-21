@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kompres & konversi gambar gratis · tautanku</title>
+<meta name="description" content="Kompres foto, ubah format JPG/PNG/WebP, dan gabungkan gambar jadi PDF. Gratis, tanpa daftar, file diproses di perangkatmu.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.hd{padding:20px 0 26px}
+.hd h1{font:700 clamp(34px,6.5vw,64px)/.95 var(--head);letter-spacing:-.04em}
+.hd h1 em{font-style:normal;background:var(--acc);color:#1A1206;padding:0 .12em;border-radius:.14em;display:inline-block;transform:rotate(-1.5deg)}
+.hd p{color:var(--mut);max-width:620px;margin-top:12px;font-size:16px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mode{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:14px;text-align:left;transition:border-color .15s,transform .15s}
+.mode:hover{transform:translateY(-2px)}
+.mode b{display:block;font:700 16px var(--head);margin-top:8px}
+.mode span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.mode i{font-style:normal;font-size:22px}
+.mode.on{border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.grid{display:grid;gap:16px;align-items:start}
+.drop{display:block;border:2px dashed var(--line);border-radius:24px;background:var(--card);padding:34px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--acc);background:var(--card2)}
+.drop b{display:block;font:700 19px var(--head);margin:10px 0 4px}
+.drop span{color:var(--mut);font-size:13.5px}
+.drop .big{font-size:38px}
+.opts{padding:18px}
+.opts h3{font:700 16px var(--head);margin-bottom:12px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:10px;font:600 13px var(--head);color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.lbl{font:600 12.5px var(--head);color:var(--mut);margin:14px 0 7px;display:flex;justify-content:space-between}
+.lbl b{color:var(--ink);font-family:var(--mono)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.list{display:grid;gap:8px;margin-top:14px}
+.it{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.it img{width:52px;height:52px;border-radius:11px;object-fit:cover;background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/10px 10px;flex:none}
+.it .t{flex:1;min-width:0}
+.it .t b{display:block;font:600 14px var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .t span{display:block;font:500 12px var(--mono);color:var(--dim)}
+.it .t span em{font-style:normal;color:var(--ok);font-weight:700}
+.it .t span em.up{color:var(--bad)}
+.it .x{display:flex;gap:4px}
+.it .x button,.it .x a{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:14px}
+.it .x a.dl{background:var(--acc);border-color:var(--acc);color:#1A1206}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.sum{font:600 13px var(--mono);color:var(--mut);margin-left:auto}
+.note{font-size:12.5px;color:var(--dim);margin-top:14px;display:flex;gap:8px}
+.faq{margin:50px 0 30px}
+.faq h2{font:700 26px var(--head);letter-spacing:-.02em;margin-bottom:8px}
+details{border-bottom:1px solid var(--line);padding:16px 2px}
+summary{font:600 16px var(--head);cursor:pointer}
+details p{color:var(--mut);margin-top:8px}
+.prog{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.prog div{height:100%;width:0;background:var(--acc);transition:width .2s}
+footer.ft{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 340px}.opts{position:sticky;top:20px}}
+@media (max-width:560px){.modes{grid-template-columns:1fr}.mode{display:flex;gap:12px;align-items:center}.mode b{margin-top:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a class="brand" href="/"><span class="sq">t</span><span>tautanku<i>.</i></span></a><div style="display:flex;gap:6px"><a class="btn sm g" href="/">Beranda</a><a class="btn sm p" href="/masuk/?daftar=1">Daftar gratis</a></div></nav>
+  <header class="hd"><span class="tag">alat gratis · tanpa daftar</span><h1 style="margin-top:14px">Kompres & ubah <em>gambar</em> dalam sekejap.</h1><p>Perkecil ukuran foto, ganti format JPG / PNG / WebP, atau gabungkan beberapa gambar jadi satu PDF. Semua diproses di perangkatmu, tidak ada yang diunggah.</p></header>
+
+  <div class="modes" id="modes">
+    <button class="mode on" data-m="compress"><i>🗜️</i><div><b>Kompres gambar</b><span>Perkecil ukuran file JPG, PNG, WebP</span></div></button>
+    <button class="mode" data-m="convert"><i>🔁</i><div><b>Ubah format</b><span>JPG ↔ PNG ↔ WebP</span></div></button>
+    <button class="mode" data-m="pdf"><i>📄</i><div><b>Gambar ke PDF</b><span>Gabungkan beberapa gambar jadi 1 PDF</span></div></button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden><div class="big">⬆</div><b>Pilih atau tarik gambar ke sini</b><span>JPG, PNG, WebP, GIF, BMP · maks. 30 file · 25 MB per file</span></label>
+      <div class="prog" id="prog"><div></div></div>
+      <div class="list" id="list"></div>
+      <div class="bar" id="bar" style="display:none"><button class="btn a" id="run">Proses</button><button class="btn" id="zip" disabled>⬇ Unduh semua (ZIP)</button><button class="btn g" id="clear">Hapus semua</button><span class="sum" id="sum"></span></div>
+    </div>
+    <aside class="card opts" id="opts"></aside>
+  </div>
+
+  <section class="faq">
+    <h2>Tanya jawab</h2>
+    <details><summary>Apakah fotoku diunggah ke server?</summary><p>Tidak. Pemrosesan dilakukan oleh browser di perangkatmu. File tidak pernah meninggalkan HP/komputermu.</p></details>
+    <details><summary>Kenapa PNG hasil kompres masih besar?</summary><p>PNG adalah format tanpa kehilangan kualitas, jadi ruang untuk memperkecilnya terbatas. Untuk hasil paling kecil, pilih keluaran WebP (tetap mendukung latar transparan) atau JPG (untuk foto tanpa transparansi).</p></details>
+    <details><summary>Apakah data lokasi (EXIF) di foto ikut hilang?</summary><p>Ya. Gambar hasil proses dibuat ulang tanpa metadata, sehingga informasi seperti lokasi GPS dan merek kamera tidak ikut terbawa. Ini lebih aman saat membagikan foto.</p></details>
+    <details><summary>Format apa yang belum didukung?</summary><p>Foto HEIC dari iPhone hanya bisa dibuka di Safari. Kompres file PDF dan ubah PDF ke gambar belum tersedia di versi ini.</p></details>
+  </section>
+  <footer class="ft"><span>© <span id="yr"></span> tautanku · <a href="/ketentuan/">Ketentuan & Privasi</a></span><span class="mono" style="font-size:12.5px"><b style="color:var(--acc)">$</b> bin/auf --network</span></footer>
+</div>
+<script src="/assets/jszip.min.js"></script>
+<script type="module">
+import { toast, esc } from '/assets/core.js';
+const $ = id => document.getElementById(id);
+$('yr').textContent = new Date().getFullYear();
+const MAX_FILES = 30, MAX_SIZE = 25 * 1024 * 1024;
+const S = { mode: 'compress', q: 75, maxw: 0, cfmt: 'same', vfmt: 'image/jpeg', bg: '#ffffff', page: 'a4', margin: 1, fit: 'contain' };
+let items = []; // {id,file,url,out?:{blob,url,name}}
+const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const webpOK = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').startsWith('data:image/webp'); })();
+
+function opts() {
+  const seg = (k, list) => `<div class="seg" data-k="${k}">${list.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(S[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const W = [[0, 'Asli'], [2560, '2560'], [1920, '1920'], [1280, '1280'], [1080, '1080'], [720, '720']];
+  let h = '';
+  if (S.mode === 'compress') h = `<h3>Pengaturan kompres</h3>
+    <div class="lbl">Kualitas <b id="qv">${S.q}%</b></div><input type="range" min="30" max="95" step="5" value="${S.q}" id="q"><div class="lbl" style="margin-top:4px"><span>file lebih kecil</span><span>kualitas lebih tinggi</span></div>
+    <div class="lbl">Lebar maksimal (px)</div>${seg('maxw', W)}
+    <div class="lbl">Format hasil</div>${seg('cfmt', [['same', 'Sama'], ...(webpOK ? [['image/webp', 'WebP']] : []), ['image/jpeg', 'JPG']])}
+    <p class="note">💡 Untuk foto ke WhatsApp/website, kualitas 70–80% dan lebar 1280–1920 px biasanya sudah tajam.</p>`;
+  if (S.mode === 'convert') h = `<h3>Ubah ke format</h3>${seg('vfmt', [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ...(webpOK ? [['image/webp', 'WebP']] : [])])}
+    <div class="lbl">Kualitas (JPG/WebP) <b id="qv">${S.q}%</b></div><input type="range" min="30" max="100" step="5" value="${S.q}" id="q">
+    <div class="lbl">Warna latar untuk area transparan (JPG)</div><div style="display:flex;gap:8px;align-items:center"><input type="color" id="bg" value="${S.bg}" style="width:42px;height:36px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card)"><span class="muted" style="font-size:13px">JPG tidak mendukung transparan</span></div>
+    <div class="lbl">Lebar maksimal (px)</div>${seg('maxw', W)}`;
+  if (S.mode === 'pdf') h = `<h3>Pengaturan PDF</h3>
+    <div class="lbl">Ukuran halaman</div>${seg('page', [['a4', 'A4'], ['letter', 'Letter'], ['img', 'Sesuai gambar']])}
+    <div class="lbl">Margin</div>${seg('margin', [[0, 'Tanpa'], [1, 'Kecil'], [2, 'Besar']])}
+    <div class="lbl">Kualitas gambar <b id="qv">${S.q}%</b></div><input type="range" min="40" max="95" step="5" value="${S.q}" id="q">
+    <p class="note">📑 Urutan halaman mengikuti daftar. Pakai tombol ↑ ↓ untuk mengatur. Orientasi tiap halaman (tegak/mendatar) mengikuti gambarnya.</p>`;
+  h += `<p class="note">🔒 Diproses di perangkatmu. Metadata lokasi (EXIF) otomatis dihapus.</p>`;
+  $('opts').innerHTML = h;
+  const q = $('q'); if (q) q.oninput = e => { S.q = +e.target.value; $('qv').textContent = S.q + '%'; stale(); };
+  const bg = $('bg'); if (bg) bg.oninput = e => { S.bg = e.target.value; stale(); };
+  $('opts').querySelectorAll('[data-k] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; S[k] = isNaN(+b.dataset.v) || b.dataset.v === '' ? b.dataset.v : +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); stale(); });
+  $('run').textContent = S.mode === 'pdf' ? 'Buat PDF' : S.mode === 'convert' ? 'Ubah format' : 'Kompres';
+}
+function stale() { items.forEach(i => { if (i.out) URL.revokeObjectURL(i.out.url); i.out = null; }); pdfOut = null; draw(); }
+let pdfOut = null;
+function draw() {
+  $('bar').style.display = items.length ? '' : 'none';
+  $('list').innerHTML = items.map((it, k) => {
+    const o = it.out, diff = o ? Math.round((1 - o.blob.size / it.file.size) * 100) : 0;
+    return `<div class="it" data-id="${it.id}"><img src="${it.url}" alt=""><div class="t"><b>${esc(o ? o.name : it.file.name)}</b><span>${fmtSize(it.file.size)}${it.w ? ' · ' + it.w + '×' + it.h : ''}${o ? ` → ${fmtSize(o.blob.size)}${o.w ? ' · ' + o.w + '×' + o.h : ''} <em class="${diff < 0 ? 'up' : ''}">${diff >= 0 ? '−' + diff : '+' + (-diff)}%</em>` : ''}</span></div>
+    <div class="x">${S.mode === 'pdf' ? `<button data-a="up" ${k ? '' : 'disabled'} aria-label="Naik">↑</button><button data-a="down" ${k < items.length - 1 ? '' : 'disabled'} aria-label="Turun">↓</button>` : ''}${o ? `<a class="dl" href="${o.url}" download="${esc(o.name)}" aria-label="Unduh">⬇</a>` : ''}<button data-a="rm" aria-label="Hapus">✕</button></div></div>`;
+  }).join('') + (pdfOut ? `<div class="it"><img src="${items[0] ? items[0].url : ''}" alt=""><div class="t"><b>${esc(pdfOut.name)}</b><span>${items.length} halaman · ${fmtSize(pdfOut.blob.size)}</span></div><div class="x"><a class="dl" href="${pdfOut.url}" download="${esc(pdfOut.name)}" aria-label="Unduh PDF">⬇</a></div></div>` : '');
+  const done = items.filter(i => i.out);
+  const a = items.reduce((s, i) => s + i.file.size, 0), b = done.reduce((s, i) => s + i.out.blob.size, 0);
+  $('sum').textContent = done.length ? `${fmtSize(a)} → ${fmtSize(b)} (hemat ${Math.max(0, Math.round((1 - b / a) * 100))}%)` : items.length + ' file · ' + fmtSize(a);
+  $('zip').disabled = !done.length || S.mode === 'pdf'; $('zip').style.display = S.mode === 'pdf' ? 'none' : '';
+}
+async function add(files) {
+  for (const f of files) {
+    if (items.length >= MAX_FILES) { toast('Maksimal ' + MAX_FILES + ' file sekaligus.', 'bad'); break; }
+    if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) { toast(f.name + ' bukan gambar, dilewati.', 'bad'); continue; }
+    if (f.size > MAX_SIZE) { toast(f.name + ' lebih dari 25 MB, dilewati.', 'bad'); continue; }
+    const it = { id: Math.random().toString(36).slice(2), file: f, url: URL.createObjectURL(f) };
+    try { const bm = await load(f); it.w = bm.width; it.h = bm.height; bm.close && bm.close(); } catch (e) { toast(f.name + ' tidak bisa dibaca di browser ini.', 'bad'); URL.revokeObjectURL(it.url); continue; }
+    items.push(it);
+  }
+  pdfOut = null; draw();
+}
+async function load(f) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) {} }
+  return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(f); });
+}
+function canvasFor(img, maxw, bgFill) {
+  let w = img.width, h = img.height; if (maxw && w > maxw) { h = Math.round(h * maxw / w); w = maxw; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  if (bgFill) { x.fillStyle = bgFill; x.fillRect(0, 0, w, h); }
+  x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h); return c;
+}
+const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+const base = n => n.replace(/\.[^.]+$/, '');
+async function processOne(it) {
+  const img = await load(it.file);
+  let type, q = S.q / 100;
+  if (S.mode === 'compress') { type = S.cfmt === 'same' ? (['image/jpeg', 'image/png', 'image/webp'].includes(it.file.type) ? it.file.type : 'image/jpeg') : S.cfmt; }
+  else type = S.vfmt;
+  if (type === 'image/webp' && !webpOK) type = 'image/jpeg';
+  const c = canvasFor(img, S.maxw, type === 'image/jpeg' ? (S.mode === 'convert' ? S.bg : '#ffffff') : null);
+  let blob = await toBlob(c, type, type === 'image/png' ? undefined : q);
+  // kompres: jangan pernah lebih besar dari aslinya bila format & ukuran sama
+  if (S.mode === 'compress' && blob.size >= it.file.size && type === it.file.type && c.width === img.width) blob = it.file;
+  return { blob, url: URL.createObjectURL(blob), name: base(it.file.name) + (S.mode === 'compress' ? '-kecil' : '') + '.' + EXT[type], w: c.width, h: c.height };
+}
+/* ---- PDF sederhana: setiap gambar jadi satu halaman (JPEG/DCTDecode) ---- */
+async function makePdf() {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); if (Array.isArray(body)) body.forEach(push); else push(body); push('\nendobj\n'); };
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const PAGES = { a4: [595.28, 841.89], letter: [612, 792] }, M = [0, 18, 42][S.margin];
+  const n = items.length, kids = []; let id = 3;
+  for (let i = 0; i < n; i++) {
+    const img = await load(items[i].file);
+    const c = canvasFor(img, 2000, '#ffffff'); const jb = new Uint8Array(await (await toBlob(c, 'image/jpeg', S.q / 100)).arrayBuffer());
+    let pw, ph;
+    if (S.page === 'img') { pw = c.width * 0.75 + M * 2; ph = c.height * 0.75 + M * 2; }
+    else { [pw, ph] = PAGES[S.page]; if (c.width > c.height) [pw, ph] = [ph, pw]; }
+    const aw = pw - M * 2, ah = ph - M * 2, s = Math.min(aw / c.width, ah / c.height), dw = c.width * s, dh = c.height * s, dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+    const pid = id++, iid = id++, cid = id++; kids.push(pid);
+    const content = `q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${dx.toFixed(2)} ${dy.toFixed(2)} cm /Im0 Do Q`;
+    obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+    obj(iid, [`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jb.length} >>\nstream\n`, jb, '\nendstream']);
+    obj(cid, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    setProg((i + 1) / n);
+  }
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  const xref = len; let x = `xref\n0 ${id}\n0000000000 65535 f \n`;
+  for (let i = 1; i < id; i++) x += String(offs[i] || 0).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${id} /Root 1 0 R /Producer (tautanku) >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+function setProg(p) { const el = $('prog'); el.style.display = p < 1 ? 'block' : 'none'; el.firstElementChild.style.width = Math.round(p * 100) + '%'; }
+$('run').onclick = async () => {
+  if (!items.length) return; const b = $('run'); b.disabled = true; const t0 = b.textContent; b.textContent = 'Memproses…';
+  try {
+    if (S.mode === 'pdf') { if (pdfOut) URL.revokeObjectURL(pdfOut.url); const blob = await makePdf(); pdfOut = { blob, url: URL.createObjectURL(blob), name: (items.length === 1 ? base(items[0].file.name) : 'gabungan-' + items.length + '-gambar') + '.pdf' }; toast('PDF siap diunduh'); }
+    else { for (let i = 0; i < items.length; i++) { if (items[i].out) URL.revokeObjectURL(items[i].out.url); items[i].out = await processOne(items[i]); setProg((i + 1) / items.length); draw(); } toast('Selesai! Klik ⬇ untuk mengunduh.'); }
+  } catch (e) { console.error(e); toast('Ada file yang gagal diproses.', 'bad'); }
+  setProg(1); b.disabled = false; b.textContent = t0; draw();
+};
+$('zip').onclick = async () => {
+  const done = items.filter(i => i.out); if (!done.length || !window.JSZip) return;
+  const z = new JSZip(), used = {};
+  done.forEach(i => { let n = i.out.name; if (used[n]) { n = base(n) + '-' + (++used[n]) + '.' + n.split('.').pop(); } else used[n] = 1; z.file(n, i.out.blob); });
+  const blob = await z.generateAsync({ type: 'blob' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tautanku-gambar.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$('clear').onclick = () => { items.forEach(i => { URL.revokeObjectURL(i.url); if (i.out) URL.revokeObjectURL(i.out.url); }); items = []; pdfOut = null; draw(); };
+$('list').onclick = e => { const b = e.target.closest('button[data-a]'); if (!b) return; const k = items.findIndex(i => i.id === b.closest('.it').dataset.id); if (k < 0) return;
+  if (b.dataset.a === 'rm') { URL.revokeObjectURL(items[k].url); items.splice(k, 1); }
+  if (b.dataset.a === 'up' && k > 0) [items[k - 1], items[k]] = [items[k], items[k - 1]];
+  if (b.dataset.a === 'down' && k < items.length - 1) [items[k + 1], items[k]] = [items[k], items[k + 1]];
+  pdfOut = null; draw(); };
+$('file').onchange = e => { add([...e.target.files]); e.target.value = ''; };
+const dz = $('drop');
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e => add([...e.dataTransfer.files]));
+document.addEventListener('paste', e => { const fs = [...(e.clipboardData || {}).files || []]; if (fs.length) add(fs); });
+$('modes').onclick = e => { const b = e.target.closest('.mode'); if (!b) return; S.mode = b.dataset.m; document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x === b)); if (S.mode === 'convert' && S.q < 80) S.q = 90; if (S.mode === 'compress') S.q = 75; if (S.mode === 'pdf') S.q = 85; opts(); stale(); };
+const hm = location.hash.replace('#', ''); if (['compress', 'convert', 'pdf'].includes(hm)) document.querySelector(`.mode[data-m=${hm}]`).click(); else opts();
+draw();
+</script>
+</body>
+</html>

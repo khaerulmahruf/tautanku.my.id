@@ -93,7 +93,7 @@ body.m-pv .pv{display:block}
   <span class="state" id="state"></span>
   <div class="savebar"><button class="btn a" id="save" disabled>Simpan</button></div>
   <div class="menu" id="menu"><button aria-label="Menu akun" id="menuBtn">?</button>
-    <div class="dd"><div class="who" id="who"></div><a href="#" id="viewLink" target="_blank" rel="noopener">↗ Lihat halamanku</a><a href="/admin/" id="adminLink" style="display:none">⚙ Panel admin</a><button id="logout">⎋ Keluar</button></div></div>
+    <div class="dd"><div class="who" id="who"></div><a href="#" id="viewLink" target="_blank" rel="noopener">↗ Lihat halamanku</a><a href="/alat/" target="_blank" rel="noopener">🗜 Kompres & konversi gambar</a><a href="/admin/" id="adminLink" style="display:none">⚙ Panel admin</a><button id="logout">⎋ Keluar</button></div></div>
 </div></header>
 
 <div class="layout" id="layout"><div class="spin"></div></div>
@@ -195,8 +195,8 @@ function build() {
       <div id="twlist"></div>
       <details class="item" id="twNew" style="padding:0"><summary class="ih" style="list-style:none"><span class="t"><b>+ Buat twibbon baru</b><span>PNG transparan, persegi 1:1 atau potret 4:5</span></span></summary>
         <div style="padding:14px">
-          <label class="f"><span>Judul</span><input class="in" id="twTitle" maxlength="80" placeholder="Contoh: Dukung Bekasi 10K 2027"></label>
-          <label class="f"><span>Caption untuk dibagikan (opsional)</span><textarea class="in" id="twCap" maxlength="1000" rows="3" placeholder="Saya siap lari di #Bekasi10K…"></textarea></label>
+          <label class="f"><span>Judul</span><input class="in" id="twTitle" maxlength="80" placeholder="Contoh: Saya pakai tautanku!"></label>
+          <label class="f"><span>Caption untuk dibagikan (opsional)</span><textarea class="in" id="twCap" maxlength="1000" rows="3" placeholder="Semua tautanku sekarang ada di satu halaman ✦ #tautanku"></textarea></label>
           <label class="f"><span>File bingkai (PNG transparan)</span><input class="in" id="twFile" type="file" accept="image/png,image/webp"></label>
           <div id="twPrev" style="display:none;margin:4px 0 14px"></div>
           <button class="btn a" id="twCreate" type="button">Terbitkan twibbon</button><div class="msg" id="twMsg"></div>
@@ -263,7 +263,7 @@ function renderEvents() {
       <label class="f"><span>Nama acara</span><input class="in" data-ev="title" value="${esc(x.title || '')}" maxlength="80"></label>
       <div class="row2"><label class="f"><span>Tanggal</span><input class="in" type="date" data-ev="date" value="${esc(x.date || '')}"></label><label class="f"><span>Label (opsional)</span><input class="in" data-ev="badge" value="${esc(x.badge || '')}" maxlength="14" placeholder="GRATIS / KUOTA TERBATAS"></label></div>
       <div class="row2"><label class="f"><span>Jam mulai (WIB, opsional)</span><input class="in" type="time" data-ev="time" value="${esc(x.time || '')}"></label><label class="f"><span>Jam selesai (opsional)</span><input class="in" type="time" data-ev="end" value="${esc(x.end || '')}"></label></div>
-      <div class="row2"><label class="f"><span>Tempat</span><input class="in" data-ev="place" value="${esc(x.place || '')}" maxlength="120" placeholder="Lapangan Hankam Kalimanggis"></label><label class="f"><span>Link lokasi (Google Maps, opsional)</span><input class="in" data-ev="map" value="${esc(x.map || '')}" maxlength="500" placeholder="https://maps.app.goo.gl/…"></label></div>
+      <div class="row2"><label class="f"><span>Tempat</span><input class="in" data-ev="place" value="${esc(x.place || '')}" maxlength="120" placeholder="Contoh: Aula serbaguna"></label><label class="f"><span>Link lokasi (Google Maps, opsional)</span><input class="in" data-ev="map" value="${esc(x.map || '')}" maxlength="500" placeholder="https://maps.app.goo.gl/…"></label></div>
       <div class="row2"><label class="f"><span>Link pendaftaran/info (opsional)</span><input class="in" data-ev="url" value="${esc(x.url || '')}" maxlength="800" placeholder="https://…"></label><label class="f"><span>Teks tombol</span><input class="in" data-ev="cta" value="${esc(x.cta || '')}" maxlength="24" placeholder="Daftar"></label></div>
       <label class="f"><span>Keterangan singkat (opsional)</span><textarea class="in" data-ev="note" maxlength="300" rows="2">${esc(x.note || '')}</textarea></label>
     </div></div>`).join('');

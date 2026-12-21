@@ -12,6 +12,7 @@ halaman publik `tautanku.my.id/username`, dan panel admin.
 | `dashboard/` | Pengguna mengatur profil, avatar, tema, tautan, rekomendasi |
 | `admin/` | Panel admin: statistik, cari, tangguhkan, aktifkan, hapus halaman |
 | `404.html` | Menampilkan halaman publik `/username` (trik GitHub Pages) |
+| `alat/` | Alat gratis: kompres gambar, ubah format JPG/PNG/WebP, gambar → PDF (diproses di browser) |
 | `twibbon/` | Halaman twibbon publik: pengunjung memasang foto ke bingkai & mengunduh |
 | `ketentuan/` | Ketentuan layanan & kebijakan privasi |
 | `assets/config.js` | **Tempat menempel konfigurasi Firebase** |

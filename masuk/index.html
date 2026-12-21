@@ -100,6 +100,7 @@ h1 em{font-style:normal;color:var(--acc)}
 import { getTK, validUsername, demoBanner, toast } from '/assets/core.js';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const tk = await getTK(); demoBanner(tk);
+if (tk.mode === 'demo') { const g = document.getElementById('google'); const n = document.createElement('p'); n.className = 'fine'; n.style.margin = '8px 0 0'; n.innerHTML = '⚠️ <b>Mode demo:</b> tombol Google hanya simulasi. Login Google asli aktif setelah Firebase disambungkan.'; g.after(n); }
 let mode = q.get('daftar') ? 'up' : 'in', busy = false, me = null;
 function setMode(m) {
   mode = m; const up = m === 'up';
