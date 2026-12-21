@@ -82,6 +82,24 @@ body>.annc{background:var(--navy);color:#F4F1EA;text-align:center;padding:10px 1
 footer.ft{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
 footer.ft a:hover{color:var(--ink)}
 footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
+.wrap{max-width:1720px;padding:0 clamp(20px,4vw,72px)}
+/* kolom samping hero (layar sangat lebar) */
+.side{display:none;flex-direction:column;gap:14px;align-self:center}
+.sc{border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px;position:relative;transition:transform .2s}
+.sc:hover{transform:translateY(-3px) rotate(-.5deg)}
+.sc .lb{font:600 11px var(--mono);color:var(--dim);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.sc .lb i{font-style:normal;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:7px}
+.sc.tw .art{aspect-ratio:1;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#CFE0FF,#FFD9BD)}.sc.tw .art svg{width:100%;height:100%;display:block}
+.sc .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.sc .row b{font:700 15px var(--head)}.sc .row small{display:block;font:600 11px var(--mono);color:var(--dim)}
+.sc .pill2{font:700 12px var(--head);background:var(--acc);color:#1A1206;padding:8px 12px;border-radius:11px;white-space:nowrap}
+.sc.ev{display:flex;gap:12px;align-items:center;background:var(--sky);border-color:transparent}
+.sc.ev .dt{width:58px;flex:none;border-radius:16px;background:var(--card);text-align:center;padding:8px 0}.sc.ev .dt b{display:block;font:700 26px/1 var(--head)}.sc.ev .dt span{font:600 10.5px var(--mono);color:var(--mut)}
+.sc.ev h4{font:700 15px/1.15 var(--head)}.sc.ev p{font-size:12px;color:var(--mut);margin-top:3px}
+.sc.ev .go{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.sc.zp{background:var(--navy);color:#F4F1EA;border-color:transparent}
+.sc.zp .lb{color:rgba(244,241,234,.6)}.sc.zp .bar2{height:10px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 4px}.sc.zp .bar2 i{display:block;height:100%;width:12%;background:var(--lime);border-radius:10px;animation:shrink 3.2s ease-in-out infinite alternate}
+@keyframes shrink{from{width:100%;background:var(--acc)}to{width:12%;background:var(--lime)}}
+.sc.zp .nums{display:flex;justify-content:space-between;font:600 12px var(--mono);color:rgba(244,241,234,.75)}.sc.zp .nums b{color:var(--lime)}
 /* mulai dari */
 .qs{margin-top:30px;max-width:560px}
 .qs .qh{font:600 12.5px var(--mono);color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px}.qs .qh:after{content:'';flex:1;height:1px;background:var(--line)}
@@ -113,6 +131,7 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
 .gal .ph{grid-column:1/-1;border:2px dashed var(--line);border-radius:20px;display:flex;gap:8px;justify-content:center;align-items:center;text-align:center;padding:16px;color:var(--mut);font-size:14px;min-height:64px}.gal .ph br{display:none}
 @media (min-width:900px){.camp{grid-template-columns:1.1fr 1fr}.gal{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1100px){.twf{display:block}}
+@media (min-width:1400px){.hero{grid-template-columns:minmax(0,1.15fr) minmax(340px,400px) minmax(250px,300px)!important;gap:clamp(28px,3vw,56px)}.side{display:flex}.twf{display:none!important}.phone{width:min(380px,100%)}}
 @media (min-width:900px){
   .hero{grid-template-columns:1.15fr .85fr;padding:24px 0 70px}
   h1.big{font-size:clamp(56px,6.2vw,84px);margin:16px 0 14px}
@@ -151,9 +170,14 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
     </div>
     <div class="phone" aria-label="Contoh halaman tautanku">
       <span class="stk">↗ 1 tautan saja</span><span class="stk2 stk">🛍 tautan + etalase</span>
-      <a class="twf" href="#campaign" aria-label="Lihat fitur campaign twibbon"><span class="tg">twibbon</span><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="15" fill="#1B2440" opacity=".55"/><path d="M22 92c3-17 15-26 28-26s25 9 28 26z" fill="#1B2440" opacity=".55"/><path d="M0 0h100v100H0z M8 8v66h84V8z" fill="#FF8A2B" fill-rule="evenodd"/><rect x="0" y="74" width="100" height="26" fill="#1B2440"/><text x="50" y="86" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="9" fill="#fff">SAYA HADIR!</text><text x="50" y="95" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="5.5" fill="#FF8A2B">#JatikaryaFest</text><circle cx="86" cy="14" r="9" fill="#D7F36B"/><text x="86" y="16.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7" fill="#1d2408">✦</text></svg></div><div class="tl"><div><b>Jatikarya Fest</b><small>contoh campaign</small></div><i>Pasang</i></div></a>
+      <a class="twf" href="#campaign" aria-label="Lihat fitur campaign twibbon"><span class="tg">twibbon</span><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="15" fill="#1B2440" opacity=".55"/><path d="M22 92c3-17 15-26 28-26s25 9 28 26z" fill="#1B2440" opacity=".55"/><path d="M0 0h100v100H0z M8 8v66h84V8z" fill="#FF8A2B" fill-rule="evenodd"/><rect x="0" y="74" width="100" height="26" fill="#1B2440"/><text x="50" y="86" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="7.6" fill="#fff">time to .explore</text><text x="50" y="95" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="5.2" fill="#FF8A2B">tautanku.my.id</text><circle cx="86" cy="14" r="9" fill="#D7F36B"/><text x="86" y="16.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7" fill="#1d2408">✦</text></svg></div><div class="tl"><div><b>time to .explore</b><small>contoh campaign</small></div><i>Pasang</i></div></a>
       <iframe id="demoFrame" src="/404.html?preview=1" title="Contoh halaman" loading="lazy" tabindex="-1"></iframe>
     </div>
+    <aside class="side" aria-label="Contoh fitur lain">
+      <a class="sc tw" href="#campaign"><div class="lb">campaign twibbon <i>1:1 · 4:5 · 9:16</i></div><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="15" fill="#1B2440" opacity=".55"/><path d="M22 92c3-17 15-26 28-26s25 9 28 26z" fill="#1B2440" opacity=".55"/><path d="M0 0h100v100H0z M8 8v66h84V8z" fill="#FF8A2B" fill-rule="evenodd"/><rect x="0" y="74" width="100" height="26" fill="#1B2440"/><text x="50" y="86" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="7.6" fill="#fff">time to .explore</text><text x="50" y="95" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="5.2" fill="#FF8A2B">tautanku.my.id</text><circle cx="86" cy="14" r="9" fill="#D7F36B"/><text x="86" y="16.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7" fill="#1d2408">✦</text></svg></div><div class="row"><div><b>time to .explore</b><small>contoh campaign</small></div><span class="pill2">Pasang foto</span></div></a>
+      <a class="sc ev" href="#fitur"><div class="dt"><b id="sdD">17</b><span id="sdM">JAN</span></div><div><h4>Kelas OBS untuk pemula</h4><p>19.00 WIB · Online · Gratis</p></div><span class="go">↗</span></a>
+      <a class="sc zp" href="/alat/"><div class="lb">/alat · kompres tanpa turun kualitas</div><b style="font:700 16px var(--head)">foto-acara.jpg</b><div class="bar2"><i></i></div><div class="nums"><span>4,8 MB</span><b>612 KB · −87%</b></div></a>
+    </aside>
   </header>
 </div>
 
@@ -256,6 +280,7 @@ const sample = { username: 'timetoexplore', title: 'time to .explore', bio: 'Dig
     { label: 'Ring light 26 cm', url: 'https://tokopedia.com', group: 'rekomendasi', icon: 'star', price: 'Rp99.000', cat: 'Lampu' },
     { label: 'Tripod HP 1,7 m', url: 'https://shopee.co.id', group: 'rekomendasi', icon: 'cam', price: 'Rp75.000', cat: 'Aksesoris' },
     { label: 'Capture card HDMI', url: 'https://tokopedia.com', group: 'rekomendasi', badge: 'LARIS', icon: 'play', price: 'Rp145.000', cat: 'Audio' }] };
+try { document.getElementById('sdD').textContent = evd.getDate(); document.getElementById('sdM').textContent = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'][evd.getMonth()]; } catch (e) {}
 const fr = document.getElementById('demoFrame');
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tk-preview-ready' && e.source === fr.contentWindow) { fr.contentWindow.postMessage({ type: 'tk-preview', profile: sample }, location.origin); startDemo(); } });
 // demo otomatis di mockup: gulir, buka Etalase, filter kategori, ganti tema
