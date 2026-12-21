@@ -82,8 +82,41 @@ body>.annc{background:var(--navy);color:#F4F1EA;text-align:center;padding:10px 1
 footer.ft{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
 footer.ft a:hover{color:var(--ink)}
 footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
+/* mulai dari */
+.qs{margin-top:30px;max-width:560px}
+.qs .qh{font:600 12.5px var(--mono);color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px}.qs .qh:after{content:'';flex:1;height:1px;background:var(--line)}
+.qsg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.qc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;color:inherit}
+.qc:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--ink)}
+.qc .qi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;font-size:19px}
+.qc b{display:block;font:700 15px var(--head);letter-spacing:-.01em}.qc span{display:block;font-size:12.5px;color:var(--mut);margin-top:1px;line-height:1.3}
+/* kartu twibbon melayang di samping HP */
+.twf{position:absolute;left:-150px;bottom:150px;width:190px;padding:10px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 50px -20px rgba(20,22,28,.45);transform:rotate(-6deg);z-index:3;display:none}
+.twf .art{aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(160deg,#CFE0FF,#FFD9BD)}
+.twf .art svg{position:absolute;inset:0;width:100%;height:100%}
+.twf .tl{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:6px}
+.twf .tl b{font:700 13px var(--head);line-height:1.15}.twf .tl small{display:block;font:600 10.5px var(--mono);color:var(--dim);margin-top:2px}
+.twf .tl i{font-style:normal;font:700 11px var(--head);background:var(--acc);color:#1A1206;padding:6px 9px;border-radius:9px;white-space:nowrap}
+.twf .tg{position:absolute;top:-12px;right:12px;background:var(--navy);color:#F4F1EA;font:700 10.5px var(--mono);padding:5px 9px;border-radius:8px;transform:rotate(4deg)}
+/* section campaign */
+.camp{display:grid;gap:14px}
+.camp .hero2{border-radius:28px;padding:26px;background:var(--navy);color:#F4F1EA;position:relative;overflow:hidden}
+.camp .hero2:after{content:'';position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--acc) 60%,transparent),transparent 70%)}
+.camp .hero2 h3{font:700 clamp(24px,3.4vw,34px)/1.05 var(--head);letter-spacing:-.03em;max-width:420px;position:relative}
+.camp .hero2 p{color:rgba(244,241,234,.75);margin-top:10px;max-width:440px;font-size:15px;position:relative}
+.camp .uses{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px;position:relative}.camp .uses span{font:600 12.5px var(--head);padding:7px 12px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.camp .ratios{display:flex;gap:10px;align-items:flex-end;margin-bottom:20px;position:relative}.camp .ratios div{border:2px dashed rgba(244,241,234,.4);border-radius:10px;display:grid;place-items:center;font:600 11px var(--mono);color:rgba(244,241,234,.75)}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gal a{display:block;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .15s}.gal a:hover{transform:translateY(-3px)}
+.gal .im{aspect-ratio:1;background:repeating-conic-gradient(#ececec 0 25%,#fff 0 50%) 0 0/14px 14px;display:grid;place-items:center}.gal .im img{width:100%;height:100%;object-fit:contain}
+.gal .tx{padding:10px 12px}.gal .tx b{display:block;font:700 14px var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gal .tx span{font:600 11.5px var(--mono);color:var(--dim)}
+.gal .ph{grid-column:1/-1;border:2px dashed var(--line);border-radius:20px;display:flex;gap:8px;justify-content:center;align-items:center;text-align:center;padding:16px;color:var(--mut);font-size:14px;min-height:64px}.gal .ph br{display:none}
+@media (min-width:900px){.camp{grid-template-columns:1.1fr 1fr}.gal{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px){.twf{display:block}}
 @media (min-width:900px){
-  .hero{grid-template-columns:1.15fr .85fr;padding:50px 0 90px}
+  .hero{grid-template-columns:1.15fr .85fr;padding:24px 0 70px}
+  h1.big{font-size:clamp(56px,6.2vw,84px);margin:16px 0 14px}
+  .claim{margin-top:22px}.qs{margin-top:22px}.qc{padding:10px 12px}.qc .qi{width:36px;height:36px;font-size:17px}.qc span{font-size:12px}
   .bento{grid-template-columns:repeat(4,1fr)}
   .tile.tall{grid-row:span 2}
   .steps{grid-template-columns:repeat(3,1fr)}
@@ -109,9 +142,16 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
         <button class="btn a" type="submit">Klaim →</button>
       </form>
       <p class="hint" id="claimHint">Gratis. Daftar pakai <b>akun Google</b> atau email.</p>
+      <div class="qs"><div class="qh">atau mulai dari</div><div class="qsg">
+        <button class="qc" data-next="twibbon"><span class="qi" style="background:var(--navy);color:var(--acc)">🖼</span><div><b>Campaign twibbon</b><span>Bingkai foto untuk acara & organisasi</span></div></button>
+        <button class="qc" data-next="etalase"><span class="qi" style="background:var(--peach)">🛍</span><div><b>Etalase afiliasi</b><span>Jualan rapi, terpisah dari tautan</span></div></button>
+        <button class="qc" data-next="agenda"><span class="qi" style="background:var(--sky)">📅</span><div><b>Agenda acara</b><span>Tombol daftar + simpan ke kalender</span></div></button>
+        <a class="qc" href="/alat/"><span class="qi" style="background:var(--lime)">🗜</span><div><b>Kompres file</b><span>Tanpa daftar, tanpa turun kualitas</span></div></a>
+      </div></div>
     </div>
     <div class="phone" aria-label="Contoh halaman tautanku">
       <span class="stk">↗ 1 tautan saja</span><span class="stk2 stk">🛍 tautan + etalase</span>
+      <a class="twf" href="#campaign" aria-label="Lihat fitur campaign twibbon"><span class="tg">twibbon</span><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="15" fill="#1B2440" opacity=".55"/><path d="M22 92c3-17 15-26 28-26s25 9 28 26z" fill="#1B2440" opacity=".55"/><path d="M0 0h100v100H0z M8 8v66h84V8z" fill="#FF8A2B" fill-rule="evenodd"/><rect x="0" y="74" width="100" height="26" fill="#1B2440"/><text x="50" y="86" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="9" fill="#fff">SAYA HADIR!</text><text x="50" y="95" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="5.5" fill="#FF8A2B">#JatikaryaFest</text><circle cx="86" cy="14" r="9" fill="#D7F36B"/><text x="86" y="16.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7" fill="#1d2408">✦</text></svg></div><div class="tl"><div><b>Jatikarya Fest</b><small>contoh campaign</small></div><i>Pasang</i></div></a>
       <iframe id="demoFrame" src="/404.html?preview=1" title="Contoh halaman" loading="lazy" tabindex="-1"></iframe>
     </div>
   </header>
@@ -120,8 +160,22 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
 <div class="mqw"><div class="mq" aria-hidden="true"><div id="mqIn"></div></div></div>
 
 <div class="wrap">
+  <section class="s" id="campaign">
+    <div class="sh"><b>01</b><h2>Bikin campaign twibbon.</h2></div>
+    <div class="camp">
+      <div class="hero2">
+        <h3>Satu tautan untuk acara, organisasi, atau peluncuran produk.</h3>
+        <p>Unggah bingkai PNG, bagikan tautannya. Peserta memasang foto, menggeser & memperbesar, lalu mengunduh hasilnya. Foto diproses di HP mereka, tidak diunggah ke mana pun.</p>
+        <div class="uses"><span>🎉 Festival & lomba</span><span>🏫 Sekolah & kampus</span><span>🤝 Organisasi</span><span>🏃 Event lari</span><span>🚀 Launching produk</span></div>
+        <div class="ratios"><div style="width:58px;height:58px">1:1</div><div style="width:48px;height:60px">4:5</div><div style="width:38px;height:68px">9:16</div><div style="width:78px;height:44px">16:9</div><small style="font:500 12.5px var(--body);color:rgba(244,241,234,.7);margin-left:4px">feed, post, story & snap</small></div>
+        <button class="btn a" data-next="twibbon">Buat campaign gratis →</button>
+      </div>
+      <div><div class="qs" style="margin:0 0 12px;max-width:none"><div class="qh" id="galH">sedang ramai dipakai</div></div><div class="gal" id="gal"><div class="ph">Memuat twibbon…</div></div></div>
+    </div>
+  </section>
+
   <section class="s" id="fitur">
-    <div class="sh"><b>01</b><h2>Kecil, tapi lengkap.</h2></div>
+    <div class="sh"><b>02</b><h2>Kecil, tapi lengkap.</h2></div>
     <div class="bento">
       <div class="tile navy w tall">
         <div class="term"><b>$</b> tautanku new <i>@namakamu</i><br>✓ halaman siap di tautanku.my.id/namakamu<br><b>$</b> tautanku add <i>"Jasa live streaming"</i><br>✓ 1 tautan ditambahkan<span class="cur"></span></div>
@@ -140,7 +194,7 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
   </section>
 
   <section class="s">
-    <div class="sh"><b>02</b><h2>Cara pakainya.</h2></div>
+    <div class="sh"><b>03</b><h2>Cara pakainya.</h2></div>
     <div class="steps">
       <div class="step"><span class="n">1</span><div><h3>Daftar</h3><p>Pakai akun Google atau email. Tidak perlu kartu kredit.</p></div></div>
       <div class="step"><span class="n">2</span><div><h3>Isi halamanmu</h3><p>Nama, bio, sosial media, tautan, dan produk rekomendasi. Pratinjau langsung di samping.</p></div></div>
@@ -149,7 +203,7 @@ footer.ft .by{font:600 12.5px var(--mono)}footer.ft .by b{color:var(--acc)}
   </section>
 
   <section class="s" id="tanya">
-    <div class="sh"><b>03</b><h2>Tanya jawab.</h2></div>
+    <div class="sh"><b>04</b><h2>Tanya jawab.</h2></div>
     <details><summary>Apakah benar gratis?</summary><p>Ya. Membuat akun, halaman, dan tautan tidak dipungut biaya.</p></details>
     <details><summary>Bolehkah memasang tautan afiliasi?</summary><p>Boleh, di bagian Rekomendasi. Halamanmu otomatis menampilkan catatan bahwa tautan tersebut adalah tautan afiliasi, supaya pengikut tahu dan kamu tetap sesuai aturan platform afiliasi.</p></details>
     <details><summary>Bagaimana cara membuat twibbon?</summary><p>Siapkan bingkai PNG berukuran persegi (1:1) atau potret (4:5) dengan bagian tengah transparan, lalu unggah di dashboard bagian Twibbon. Kamu mendapat tautan khusus untuk dibagikan, dan twibbon juga tampil di halamanmu.</p></details>
@@ -223,8 +277,26 @@ function startDemo() {
 }
 // status login
 const tk = await getTK(); demoBanner(tk);
+// mulai dari: simpan tujuan, lalu dashboard membuka bagian yang dipilih
+let logged = false;
+document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => { try { localStorage.setItem('tk_next', b.dataset.next); } catch (e) {} location.href = logged ? '/dashboard/' : '/masuk/?daftar=1'; });
+// galeri twibbon populer (dimuat saat terlihat)
+const gal = document.getElementById('gal');
+const SAMPLES = [['Lomba 17-an', '#E2453C', '#FFFFFF', 'DIRGAHAYU RI', '#Merdeka'], ['Wisuda angkatan', '#1B2440', '#F2C14E', 'SELAMAT WISUDA', '#Lulus2027'], ['Launching produk', '#FF8A2B', '#1B2440', 'SEGERA HADIR', '#BaruRilis']];
+const art = (c1, c2, txt, tag) => `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><circle cx="50" cy="42" r="15" fill="#1B2440" opacity=".35"/><path d="M22 92c3-17 15-26 28-26s25 9 28 26z" fill="#1B2440" opacity=".35"/><path d="M0 0h100v100H0z M7 7v67h86V7z" fill="${c1}" fill-rule="evenodd"/><rect y="74" width="100" height="26" fill="${c1}"/><rect x="7" y="74" width="86" height="1.5" fill="${c2}"/><text x="50" y="87" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="8.5" fill="${c2}">${txt}</text><text x="50" y="95" text-anchor="middle" font-family="monospace" font-weight="700" font-size="5" fill="${c2}" opacity=".85">${tag}</text></svg>`;
+new IntersectionObserver((en, ob) => { if (!en[0].isIntersecting) return; ob.disconnect();
+  (tk.listPopularTwibbons ? tk.listPopularTwibbons(6) : Promise.resolve([])).then(list => {
+    list = (list || []).filter(t => !t.hidden && t.frame).slice(0, 5);
+    const esc2 = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    if (!list.length) document.getElementById('galH').textContent = 'jadilah yang pertama';
+    gal.innerHTML = list.map(t => `<a href="/twibbon/?id=${encodeURIComponent(t.id)}"><div class="im"><img src="${esc2(t.frame)}" alt="" loading="lazy"></div><div class="tx"><b>${esc2(t.title || 'Twibbon')}</b><span>${(t.uses || 0).toLocaleString('id-ID')}× dipakai · @${esc2(t.username)}</span></div></a>`).join('')
+      + (list.length ? '' : SAMPLES.map(([t, c1, c2, txt, tag]) => `<a href="#campaign" data-next="twibbon"><div class="im" style="background:linear-gradient(160deg,${c1}33,${c2}55)">${art(c1, c2, txt, tag)}</div><div class="tx"><b>${t}</b><span>contoh campaign</span></div></a>`).join(''))
+      + `<button class="ph" data-next="twibbon" style="cursor:pointer;background:none;font:inherit">＋<br><b style="color:var(--ink)">Buat punyamu</b><br>${list.length ? '' : 'Gratis, siap dalam 2 menit.'}</button>`;
+    gal.querySelectorAll('[data-next]').forEach(x => x.onclick = e => { e.preventDefault(); try { localStorage.setItem('tk_next', 'twibbon'); } catch (e) {} location.href = logged ? '/dashboard/' : '/masuk/?daftar=1'; });
+  }, () => { gal.innerHTML = ''; });
+}, { rootMargin: '200px' }).observe(gal);
 tk.getSite().then(st => { if (st.announceOn && st.announce) { const d = document.createElement('div'); d.className = 'annc'; d.textContent = '📣 ' + st.announce; document.body.prepend(d); } if (st.signupOpen === false) { document.getElementById('claimHint').innerHTML = '<b>Pendaftaran halaman baru sedang ditutup sementara.</b> Coba lagi nanti.'; } });
-tk.onAuth(u => { if (u) { document.getElementById('navIn').style.display = 'none'; const b = document.getElementById('navUp'); b.textContent = 'Dashboard'; b.href = '/dashboard/'; } });
+tk.onAuth(u => { logged = !!u; if (u) { document.getElementById('navIn').style.display = 'none'; const b = document.getElementById('navUp'); b.textContent = 'Dashboard'; b.href = '/dashboard/'; } });
 </script>
 </body>
 </html>

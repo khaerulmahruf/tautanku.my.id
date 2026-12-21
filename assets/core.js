@@ -108,6 +108,7 @@ function demoAdapter() {
     async getSite() { return delay(Object.assign({ signupOpen: true, announce: '', announceOn: false }, load().site || {})); },
     async listTwibbons(username) { return delay(Object.values(load().twibbons || {}).filter(t => t.username === username).sort((a, b) => b.createdAt - a.createdAt)); },
     async getTwibbon(id) { return delay((load().twibbons || {})[id] || null); },
+    async listPopularTwibbons(n) { return delay(Object.values(load().twibbons || {}).filter(t => !t.hidden).sort((a, b) => (b.uses || 0) - (a.uses || 0)).slice(0, n || 6)); },
     async createTwibbon(uid, username, d) { const db = load(); db.twibbons = db.twibbons || {}; const id = rid(); db.twibbons[id] = Object.assign({ id, uid, username, title: '', caption: '', frame: '', w: 1080, h: 1080, hidden: false, uses: 0, createdAt: Date.now() }, d, { id, uid, username, uses: 0 }); save(db); return delay(id); },
     async updateTwibbon(id, d) { const db = load(); const t = (db.twibbons || {})[id]; if (!t) throw err('nf', 'Twibbon tidak ditemukan.'); Object.assign(t, d, { id: t.id, uid: t.uid, username: t.username, uses: t.uses, updatedAt: Date.now() }); save(db); return delay(t); },
     async deleteTwibbon(id) { const db = load(); if (db.twibbons) delete db.twibbons[id]; save(db); return delay(true); },
@@ -207,6 +208,7 @@ async function firebaseAdapter(conf) {
       await b.commit(); return true;
     }),
     listTwibbons: async username => { try { const q = await F.getDocs(F.query(F.collection(db, 'twibbons'), F.where('username', '==', username))); const o = []; q.forEach(d => o.push(d.data())); return o.sort((a, b) => b.createdAt - a.createdAt); } catch (e) { return []; } },
+    listPopularTwibbons: async n => { try { const q = await F.getDocs(F.query(F.collection(db, 'twibbons'), F.orderBy('uses', 'desc'), F.limit((n || 6) + 4))); const o = []; q.forEach(d => { const t = d.data(); if (!t.hidden) o.push(t); }); return o.slice(0, n || 6); } catch (e) { return []; } },
     getTwibbon: async id => { try { const s = await F.getDoc(F.doc(db, 'twibbons', id)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
     createTwibbon: wrap(async (uid, username, d) => { const id = rid(); await F.setDoc(F.doc(db, 'twibbons', id), Object.assign({ title: '', caption: '', frame: '', w: 1080, h: 1080, hidden: false }, d, { id, uid, username, uses: 0, createdAt: Date.now() })); return id; }),
     updateTwibbon: wrap(async (id, d) => { const r = F.doc(db, 'twibbons', id); const cur = (await F.getDoc(r)).data(); await F.setDoc(r, Object.assign({}, cur, d, { id: cur.id, uid: cur.uid, username: cur.username, uses: cur.uses, createdAt: cur.createdAt, updatedAt: Date.now() })); return true; }),

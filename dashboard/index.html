@@ -133,6 +133,12 @@ tk.onAuth(async u => {
   if (await tk.isAdmin(u.uid)) $('adminLink').style.display = '';
   SITECFG = await tk.getSite(); TWS = await tk.listTwibbons(uname); STATS = await tk.getStats(uname);
   build();
+  // tujuan dari beranda ("mulai dari …")
+  let nx = null; try { nx = localStorage.getItem('tk_next'); localStorage.removeItem('tk_next'); } catch (e) {}
+  if (!ASADMIN && nx) { const id = { twibbon: 'sec-twibbon', agenda: 'sec-agenda', etalase: 'sec-tautan' }[nx], el = id && document.getElementById(id);
+    if (el) setTimeout(() => { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.transition = 'box-shadow .4s'; el.style.boxShadow = '0 0 0 3px var(--acc)'; setTimeout(() => el.style.boxShadow = '', 2600);
+      if (nx === 'etalase') { const b = el.querySelector('[data-add="rekomendasi"]'); if (b) b.click(); toast('Tambahkan produk pertamamu, lalu nyalakan "Pisahkan produk ke tab sendiri".'); }
+      if (nx === 'twibbon') toast('Unggah bingkai PNG untuk campaign-mu.'); if (nx === 'agenda') toast('Tambahkan acara pertamamu.'); }, 400); }
 });
 
 /* ---------- state helpers ---------- */
@@ -186,16 +192,16 @@ function build() {
     <section class="card sec"><h2><b>05</b>Sosial media</h2>
       <div class="row2">${fld('socials.instagram', 'Instagram', { ph: '@username' })}${fld('socials.tiktok', 'TikTok', { ph: '@username' })}${fld('socials.youtube', 'YouTube', { ph: '@channel' })}${fld('socials.linkedin', 'LinkedIn', { max: 200, ph: 'linkedin.com/in/namakamu' })}${fld('socials.whatsapp', 'WhatsApp', { ph: '0812… atau 62812…' })}${fld('socials.email', 'Email', { ph: 'nama@email.com', type: 'email' })}${fld('socials.website', 'Website', { max: 300, ph: 'https://…' })}</div>
     </section>
-    <section class="card sec"><h2><b>06</b>Tautan <small id="lcount"></small></h2>
+    <section class="card sec" id="sec-tautan"><h2><b>06</b>Tautan <small id="lcount"></small></h2>
       <div class="adds"><button class="btn sm p" data-add="utama">+ Tautan</button><button class="btn sm" data-add="rekomendasi">+ Produk rekomendasi</button><button class="btn sm" data-add="info">+ Info / pengumuman</button></div>
       <div id="links"></div>
     </section>
-    <section class="card sec"><h2><b>07</b>Agenda / event <small id="ecount"></small></h2>
+    <section class="card sec" id="sec-agenda"><h2><b>07</b>Agenda / event <small id="ecount"></small></h2>
       <p class="muted" style="font-size:13.5px;margin:-6px 0 14px">Acara yang akan datang tampil di halamanmu, lengkap dengan tombol daftar dan simpan ke kalender. Acara yang sudah lewat otomatis ditandai selesai.</p>
       <div class="adds"><button class="btn sm p" data-addev>+ Tambah acara</button></div>
       <div id="events"></div>
     </section>
-    <section class="card sec" ${ASADMIN ? 'style="display:none"' : ''}><h2><b>08</b>Twibbon <small id="tcount"></small></h2>
+    <section class="card sec" id="sec-twibbon" ${ASADMIN ? 'style="display:none"' : ''}><h2><b>08</b>Twibbon <small id="tcount"></small></h2>
       <p class="muted" style="font-size:13.5px;margin:-6px 0 14px">Unggah bingkai PNG dengan bagian tengah transparan. Pengunjung bisa memasang fotonya, lalu mengunduh hasilnya. Twibbon tersimpan langsung (tidak perlu klik Simpan).</p>
       <div id="twlist"></div>
       <details class="item" id="twNew" style="padding:0"><summary class="ih" style="list-style:none"><span class="t"><b>+ Buat twibbon baru</b><span>PNG transparan · Feed 1:1 / 4:5 · Story & Snap 9:16 · Landscape 16:9</span></span></summary>
